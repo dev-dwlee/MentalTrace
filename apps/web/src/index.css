@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #101217;
+  --sidebar: #14171c;
+  --panel: #1b2026;
+  --panel2: #242a31;
+  --panel3: #14181e;
+  --line: #30363d;
+  --line-hover: #46665f;
+  --ink: #f2f6f5;
+  --slate: #c9d1d9;
+  --muted: #929ca7;
+  --faint: #6b7683;
+  --primary: #64debe;
+  --primary-hover: #4cc9a8;
+  --primary-soft: rgba(100, 222, 190, 0.11);
+  --primary-line: rgba(100, 222, 190, 0.36);
+  --on-primary: #0e1715;
+  --sky: #7dd3fc;
+  --sky-soft: rgba(125, 211, 252, 0.11);
+  --sky-line: rgba(125, 211, 252, 0.34);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.12);
+  --amber-line: rgba(245, 158, 11, 0.38);
+  --rose: #fb7185;
+  --rose-soft: rgba(251, 113, 133, 0.12);
+  --rose-line: rgba(251, 113, 133, 0.38);
+}
+
+.light {
+  --bg: #f6f8fa;
+  --sidebar: #ffffff;
+  --panel: #ffffff;
+  --panel2: #f3f6f8;
+  --panel3: #eef2f5;
+  --line: #d0d7de;
+  --line-hover: #0f766e;
+  --ink: #0f172a;
+  --slate: #334155;
+  --muted: #57606a;
+  --faint: #8c959f;
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-soft: rgba(15, 118, 110, 0.09);
+  --primary-line: rgba(15, 118, 110, 0.32);
+  --on-primary: #ffffff;
+  --sky: #0284c7;
+  --sky-soft: rgba(2, 132, 199, 0.10);
+  --sky-line: rgba(2, 132, 199, 0.28);
+  --amber: #d97706;
+  --amber-soft: #fef3c7;
+  --amber-line: #fcd34d;
+  --rose: #e11d48;
+  --rose-soft: #fff1f2;
+  --rose-line: #fecdd3;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: 'Inter', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--panel3);
+  border: 1px solid var(--line);
+  color: var(--slate);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .print-main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+}

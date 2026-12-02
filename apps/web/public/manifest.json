@@ -1,0 +1,30 @@
+{
+  "name": "MentalTrace · Device Hub",
+  "short_name": "MentalTrace",
+  "description": "성인 ADHD 주의력 변동 추적 소프트웨어 (원문 0 Byte · 기기 내 AES-256-GCM 암호화)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101217",
+  "theme_color": "#101217",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

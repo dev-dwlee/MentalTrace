@@ -1,0 +1,29 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+.netlify/
+*.tsbuildinfo
+
+# Logs & Environment
+*.log
+npm-debug.log*
+.env
+.env.*
+
+# OS Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Binaries & Compiled Native Artifacts (Do not commit unsigned executables)
+*.exe
+*.dll
+*.pdb
+*.obj
+
+# Sensitive / Personal / Large Submission Files (Never commit clinical, ID, or application PDFs)
+*.pdf
+*.hwpx
+*.pptx
+*.mp4
+*.zip

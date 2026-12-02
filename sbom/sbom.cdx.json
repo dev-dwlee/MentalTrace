@@ -1,0 +1,311 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:a8c20f9e-5d47-4c31-93e4-8b2f10c319ab",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-02T02:18:29.825Z",
+    "component": {
+      "type": "application",
+      "name": "mentaltrace-app",
+      "version": "0.3.0",
+      "description": "MentalTrace Desktop Control Center (React + shadcn/ui + Radix UI + Physical Keycode Telemetry)"
+    },
+    "properties": [
+      {
+        "name": "mfds:notice",
+        "value": "2025-30"
+      },
+      {
+        "name": "privacy:rawKeystrokeBytes",
+        "value": "0"
+      },
+      {
+        "name": "privacy:keycodeSource",
+        "value": "KeyboardEvent.code only (KeyboardEvent.key unread)"
+      },
+      {
+        "name": "network:thirdPartyRuntimeOrigins",
+        "value": "0"
+      },
+      {
+        "name": "crypto:vaultAlgorithm",
+        "value": "AES-256-GCM (non-extractable Web Crypto key)"
+      },
+      {
+        "name": "legal:boundary",
+        "value": "Medical Service Act Art. 27 (No Auto-Diagnosis / No Auto-Prescription)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "@radix-ui/react-collapsible",
+      "version": "1.2.1",
+      "purl": "pkg:npm/%40radix-ui/react-collapsible@1.2.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@radix-ui/react-dialog",
+      "version": "1.3.1",
+      "purl": "pkg:npm/%40radix-ui/react-dialog@1.3.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@radix-ui/react-slider",
+      "version": "1.6.1",
+      "purl": "pkg:npm/%40radix-ui/react-slider@1.6.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@radix-ui/react-switch",
+      "version": "1.4.1",
+      "purl": "pkg:npm/%40radix-ui/react-switch@1.4.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "class-variance-authority",
+      "version": "0.7.1",
+      "purl": "pkg:npm/class-variance-authority@0.7.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "clsx",
+      "version": "2.1.1",
+      "purl": "pkg:npm/clsx@2.1.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "lucide-react",
+      "version": "0.475.0",
+      "purl": "pkg:npm/lucide-react@0.475.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react",
+      "version": "19.3.1",
+      "purl": "pkg:npm/react@19.3.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-dom",
+      "version": "19.3.1",
+      "purl": "pkg:npm/react-dom@19.3.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tailwind-merge",
+      "version": "3.7.2",
+      "purl": "pkg:npm/tailwind-merge@3.7.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": ".gitignore",
+      "version": "0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fe2d3ae154dcd1c0884adb35aa8348100f3c741948a14bf5b5df3c6b8aad05db"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "assets/app.css",
+      "version": "0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "819b359fb49a9d46c59788b613c202b6cbdc7e5862dc99c6ab7d71564e537009"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "assets/app.js",
+      "version": "0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "640bd2e8a434ad10616451789a174f857b1f4fad0cd24dd570eb882e6876b6bf"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "icon-192.png",
+      "version": "0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "172853508e86a3c3923656cda83bb914de517763b3fe89e3632678a5b86fba18"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "icon-512.png",
+      "version": "0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bb05b6190b1c4365f1ed3fcd40b54c6c83c53bbd7ae791f4093e6af49dc8c231"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "icon.svg",
+      "version": "0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4ffc1e8b2839887ac7798d6730669c08e9f8aa1ff75ac2f31df717ea1d7359af"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "index.html",
+      "version": "0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8f0ae2e1ea05251d6163e7b85f2790039eb3fca0d6cbc1685d5c081f11d91386"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "manifest.json",
+      "version": "0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "78591c1e1619506475a7aebb827808ff5f29f8e119ed86b8c28e38859ad44476"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "netlify.toml",
+      "version": "0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c2193d5868780e14c0e66bcf43db221f7ff6b1103a96612aa319962b5b73682d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "sw.js",
+      "version": "0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "855a03b73d080210fa82a68deb7a14556f06c3d443102d483e38b04af839401d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_headers",
+      "version": "0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5391a06772b2a5a05c081a123994b10059566d9de59110e22948d8706dc73a71"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "mentaltrace-app@0.3.0",
+      "dependsOn": [
+        "pkg:npm/%40radix-ui/react-collapsible@1.2.1",
+        "pkg:npm/%40radix-ui/react-dialog@1.3.1",
+        "pkg:npm/%40radix-ui/react-slider@1.6.1",
+        "pkg:npm/%40radix-ui/react-switch@1.4.1",
+        "pkg:npm/class-variance-authority@0.7.1",
+        "pkg:npm/clsx@2.1.1",
+        "pkg:npm/lucide-react@0.475.0",
+        "pkg:npm/react@19.3.1",
+        "pkg:npm/react-dom@19.3.1",
+        "pkg:npm/tailwind-merge@3.7.2"
+      ]
+    }
+  ]
+}

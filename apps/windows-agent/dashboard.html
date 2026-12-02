@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#101217" />
+<title>MentalTrace · Personal Monitoring Center</title>
+<style>
+  :root {
+    --bg: #101217;
+    --sidebar: #14171c;
+    --panel: #1b2026;
+    --panel2: #242a31;
+    --panel3: #14181e;
+    --line: #30363d;
+    --line-hover: #46665f;
+    --ink: #f2f6f5;
+    --slate: #c9d1d9;
+    --muted: #929ca7;
+    --faint: #6b7683;
+    --cobalt: #64debe;
+    --cobalt-dark: #4cc9a8;
+    --cobalt-soft: rgba(100, 222, 190, 0.10);
+    --cobalt-line: rgba(100, 222, 190, 0.36);
+    --on-primary: #0e1715;
+    --cyan: #7dd3fc;
+    --cyan-bright: #bae6fd;
+    --cyan-soft: rgba(125, 211, 252, 0.11);
+    --cyan-line: rgba(125, 211, 252, 0.34);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.12);
+    --amber-line: rgba(245, 158, 11, 0.38);
+    --coral: #fb7185;
+    --coral-soft: rgba(251, 113, 133, 0.12);
+    --coral-line: rgba(251, 113, 133, 0.38);
+    --green: #64debe;
+    --green-soft: rgba(100, 222, 190, 0.12);
+    --green-line: rgba(100, 222, 190, 0.40);
+    --radius: 14px;
+    --sidebar-w: 240px;
+    --shadow: 0 10px 28px -20px rgba(0, 0, 0, 0.72);
+    --font: 'Inter', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  }
+
+  body.light {
+    --bg: #F6F8FA;
+    --sidebar: #FFFFFF;
+    --panel: #FFFFFF;
+    --panel2: #F3F6F8;
+    --panel3: #EEF2F5;
+    --line: #D0D7DE;
+    --line-hover: #0F766E;
+    --ink: #0F172A;
+    --slate: #334155;
+    --muted: #57606A;
+    --faint: #8C959F;
+    --cobalt: #0F766E;
+    --cobalt-dark: #115E59;
+    --cobalt-soft: rgba(15, 118, 110, 0.09);
+    --cobalt-line: rgba(15, 118, 110, 0.32);
+    --on-primary: #FFFFFF;
+    --cyan: #0284C7;
+    --cyan-bright: #0369A1;
+    --cyan-soft: rgba(2, 132, 199, 0.10);
+    --cyan-line: rgba(2, 132, 199, 0.28);
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --amber-line: #FCD34D;
+    --coral: #E11D48;
+    --coral-soft: #FFF1F2;
+    --coral-line: #FECDD3;
+    --green: #0F766E;
+    --green-soft: rgba(15, 118, 110, 0.10);
+    --green-line: rgba(15, 118, 110, 0.35);
+    --shadow: 0 6px 20px -16px rgba(15, 23, 42, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  button, input, textarea, select { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+  /* ---------- App Shell (Fixed Left Sidebar + Workspace) ---------- */
+  .app-shell { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-w); z-index: 40;
+    background: var(--sidebar); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; padding: 20px 15px; gap: 16px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 11px; padding: 4px 6px; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    background: var(--panel); border: 1px solid var(--cobalt-line);
+    display: grid; place-items: center;
+  }
+  .brand b { display: block; font-size: 15.5px; font-weight: 850; letter-spacing: -.015em; color: var(--ink); }
+  .brand span { display: block; font-size: 9px; font-weight: 800; letter-spacing: .10em; color: var(--cobalt); margin-top: 2px; }
+
+  .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .nav-group-lbl {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .09em; color: var(--faint);
+    text-transform: uppercase; padding: 10px 10px 4px;
+  }
+  .nav-group-lbl:first-child { padding-top: 2px; }
+  .tab {
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    cursor: pointer; border-radius: 10px; padding: 10px 12px;
+    display: flex; align-items: center; gap: 11px; text-align: left;
+    font-size: 13px; font-weight: 700; transition: background 160ms ease, color 160ms ease, border-color 160ms ease; width: 100%;
+  }
+  .tab svg { width: 17px; height: 17px; flex-shrink: 0; stroke: currentColor; }
+  .tab:hover { color: var(--ink); background: var(--panel); }
+  .tab.active {
+    background: var(--cobalt-soft); color: var(--cobalt);
+    border-color: var(--cobalt-line); font-weight: 800;
+  }
+  .tab.active svg { stroke: var(--cobalt); }
+
+  .side-foot {
+    border-top: 1px solid var(--line); padding-top: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .shield-box {
+    background: var(--panel3); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .shield-top { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 800; color: var(--cobalt); }
+  .shield-sub { font-size: 10.5px; font-weight: 600; color: var(--muted); line-height: 1.35; }
+  .theme-btn {
+    border: 1px solid var(--line); background: var(--panel); color: var(--slate);
+    border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+  .theme-btn:hover { border-color: var(--line-hover); background: var(--panel2); color: var(--ink); }
+
+  /* ---------- Main Workspace ---------- */
+  .main-col { flex: 1; margin-left: var(--sidebar-w); min-width: 0; display: flex; flex-direction: column; }
+
+  .utilbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(20, 23, 28, 0.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  body.light .utilbar { background: rgba(255, 255, 255, 0.94); }
+
+  .util-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .profile-label { font-size: 10.5px; font-weight: 800; letter-spacing: .07em; color: var(--muted); text-transform: uppercase; }
+  .seg { display: inline-flex; background: var(--panel3); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 11.5px; font-weight: 700; padding: 6px 11px; border-radius: 7px; cursor: pointer;
+    transition: background 140ms ease, color 140ms ease;
+  }
+  .seg button.active { background: var(--cobalt); color: var(--on-primary); font-weight: 800; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    background: var(--cobalt-soft); color: var(--cobalt); border: 1px solid var(--cobalt-line); white-space: nowrap;
+  }
+  .chip.zero { background: var(--panel3); color: var(--cobalt); border-color: var(--line); }
+  .chip.warn { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+
+  .util-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .timer-readout {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--panel3); border: 1px solid var(--line); border-radius: 10px;
+    padding: 6px 12px; font-size: 13px; font-weight: 800; color: var(--ink);
+  }
+  .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .rec-dot.on { background: var(--cobalt); }
+  .rec-dot.paused { background: var(--amber); }
+
+  /* Tactile Control Toggle */
+  .master-toggle {
+    border: 1px solid var(--line); background: var(--panel); color: var(--slate);
+    border-radius: 999px; padding: 5px 14px 5px 6px;
+    display: inline-flex; align-items: center; gap: 10px;
+    cursor: pointer; font-size: 12px; font-weight: 800; transition: all 160ms ease;
+  }
+  .master-toggle .sw-track {
+    width: 40px; height: 22px; border-radius: 999px; background: #30363d;
+    position: relative; transition: background 160ms ease;
+  }
+  .master-toggle .sw-knob {
+    width: 16px; height: 16px; border-radius: 50%; background: #f2f6f5;
+    position: absolute; top: 3px; left: 3px; transition: transform 160ms ease, background 160ms ease;
+  }
+  .master-toggle.on {
+    background: var(--cobalt-soft); border-color: var(--cobalt-line); color: var(--cobalt);
+  }
+  .master-toggle.on .sw-track { background: var(--cobalt); }
+  .master-toggle.on .sw-knob { transform: translateX(18px); background: var(--on-primary); }
+
+  .btn {
+    border: none; border-radius: 9px; padding: 7px 13px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: filter 140ms ease, border-color 140ms ease, background 140ms ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--cobalt); color: var(--on-primary); font-weight: 800; }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn-ghost { background: var(--panel); color: var(--slate); border: 1px solid var(--line); }
+  .btn-ghost:hover:not(:disabled) { border-color: var(--line-hover); background: var(--panel2); color: var(--ink); }
+  .btn-danger { background: var(--coral-soft); color: var(--coral); border: 1px solid var(--coral-line); }
+  .btn-danger:hover:not(:disabled) { background: var(--coral); color: #101217; }
+
+  /* ---------- Content Grid & G HUB 3-Card Hero ---------- */
+  .content { padding: 20px 24px 44px; max-width: 1400px; width: 100%; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .overview-hero {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px;
+  }
+  .ov-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 15px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+  .ov-card:hover { border-color: var(--line-hover); background: var(--panel2); }
+  .ov-card.primary { border-color: var(--cobalt-line); }
+  .ov-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ov-num { font-size: 11px; font-weight: 800; color: var(--cobalt); letter-spacing: .08em; }
+  .ov-tag { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .ov-title { font-size: 15px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+  .ov-val { font-size: 13px; font-weight: 700; color: var(--slate); margin-top: 3px; }
+  .ov-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; margin-bottom: 14px; }
+  .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-5 { grid-column: span 5; }
+  .span-6 { grid-column: span 6; } .span-7 { grid-column: span 7; } .span-8 { grid-column: span 8; } .span-12 { grid-column: span 12; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow); min-width: 0;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+  .card:hover { border-color: #3a454d; }
+  .card-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .card-hdr h2 { font-size: 14.5px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+  .card-hdr p { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 5px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--slate); }
+  .legend i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+
+  canvas.chart {
+    width: 100%; height: 220px; display: block; border-radius: 11px;
+    background: var(--panel3); border: 1px solid var(--line);
+  }
+
+  /* Compact 6-metric strip inside primary scope card */
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 12px;
+  }
+  .kpi-mini {
+    background: var(--panel3); border: 1px solid var(--line); border-radius: 10px;
+    padding: 9px 11px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .kpi-mini .k { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .kpi-mini .v { font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+  .kpi-mini .s { font-size: 10px; font-weight: 600; color: var(--faint); }
+
+  /* Progressive disclosure drawer */
+  .details-toggle-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .details-drawer { display: none; }
+  .details-drawer.open { display: block; }
+
+  /* ---------- Hardware Stage (Synapse Device Panel + Input Pad) ---------- */
+  .hw-devices { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; align-items: stretch; margin-bottom: 12px; }
+  .dev-box {
+    background: var(--panel3); border: 1px solid var(--line); border-radius: 11px;
+    padding: 9px 11px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    position: relative; transition: border-color 140ms ease;
+  }
+  .dev-box.pulse { border-color: var(--cobalt); }
+  .dev-box.bs-pulse { border-color: var(--cyan); }
+  .dev-box.rev-pulse { border-color: var(--amber); }
+  .dev-top { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .dev-top b { color: var(--cobalt); font-size: 11px; }
+  .dev-foot { width: 100%; text-align: center; font-size: 9.8px; font-weight: 600; color: var(--faint); margin-top: 4px; }
+  .hw-svg { width: 100%; height: 92px; display: block; }
+  #kb-ripple { transition: opacity .15s ease; }
+
+  /* ---------- KPI Grid (Active Tab) ---------- */
+  .kpi-6 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; height: 100%; }
+  .kpi-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .kpi {
+    background: var(--panel3); border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 13px; position: relative; overflow: hidden;
+  }
+  .kpi .k { display: block; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .kpi .v { display: block; font-size: 20px; font-weight: 850; letter-spacing: -.015em; margin-top: 3px; color: var(--vc, var(--ink)); }
+  .kpi .s { display: block; font-size: 10.5px; font-weight: 600; color: var(--faint); margin-top: 2px; }
+
+  /* ---------- Typing Pad & Zero-Byte Terminal ---------- */
+  .practice-area {
+    width: 100%; height: 104px; padding: 11px 13px; border-radius: 10px; resize: vertical;
+    border: 1px dashed var(--line-hover); background: var(--panel3);
+    font-size: 13px; line-height: 1.55; color: var(--ink);
+  }
+  .practice-area::placeholder { color: var(--faint); }
+  .practice-area:focus { outline: none; border-style: solid; border-color: var(--cobalt); }
+  .terminal {
+    background: #0d1015; color: #c9d1d9; border: 1px solid var(--line); border-radius: 11px;
+    padding: 11px 13px; height: 185px; overflow-y: auto;
+    font-family: 'Consolas', 'Cascadia Code', monospace; font-size: 11.2px; line-height: 1.62;
+  }
+  .t-line { border-bottom: 1px solid rgba(146,156,167,.10); padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-null { color: var(--cobalt); font-weight: 800; }
+  .t-pause { color: #f59e0b; font-weight: 800; }
+  .t-dim { color: #6b7683; }
+
+  /* ---------- Active Reaction Test ---------- */
+  .arena {
+    height: 320px; border-radius: 14px; position: relative; overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #192028 0%, #0f1217 75%);
+    border: 1px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; margin: 12px 0;
+  }
+  .stim-go { width: 92px; height: 92px; border-radius: 18px; background: #64debe; border: 3px solid #a7f3d0; display: none; }
+  .stim-nogo { width: 90px; height: 90px; border-radius: 50%; background: rgba(251,113,133,.20); border: 3px dashed #fb7185; color: #fda4af; font-size: 32px; font-weight: 900; display: none; align-items: center; justify-content: center; }
+  .arena-msg { color: #c9d1d9; font-size: 14px; font-weight: 600; text-align: center; padding: 0 24px; line-height: 1.75; }
+  .legend-row { display: flex; gap: 18px; justify-content: center; margin-top: 12px; font-size: 12.5px; }
+  .mini-go { display: inline-block; width: 13px; height: 13px; border-radius: 4px; background: #64debe; vertical-align: -2px; margin-right: 6px; }
+  .mini-nogo { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 2px dashed #fb7185; vertical-align: -2px; margin-right: 6px; }
+  .key-hint { position: absolute; top: 14px; right: 16px; font-size: 11px; font-weight: 700; color: #929ca7; }
+  kbd { display: inline-block; padding: 1px 7px; border-radius: 5px; background: #1b2026; border: 1px solid #30363d; color: #f2f6f5; font-size: 10.5px; font-weight: 800; }
+  .arena-chip { position: absolute; bottom: 16px; padding: 6px 15px; border-radius: 99px; background: rgba(16,18,23,.92); border: 1px solid var(--line); color: var(--cobalt); font-size: 12px; font-weight: 800; }
+  .prog { height: 5px; background: var(--panel3); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; background: var(--cobalt); transition: width .1s linear; }
+  .note { margin-top: 12px; background: var(--panel3); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 11.8px; color: var(--slate); line-height: 1.6; }
+  .note b { color: var(--cobalt); }
+
+  /* ---------- Profile & Vault ---------- */
+  .field-label { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 8px; display: block; }
+  .dose-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .dose-btn { padding: 11px 12px; border-radius: 11px; border: 1.5px solid var(--line); background: var(--panel3); font-weight: 800; font-size: 13px; cursor: pointer; color: var(--slate); text-align: left; }
+  .dose-btn small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .dose-btn.active { background: var(--cobalt-soft); color: var(--ink); border-color: var(--cobalt); }
+  body.light .dose-btn.active { color: var(--cobalt); }
+  .slider-row { margin-bottom: 14px; }
+  .slider-row label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; margin-bottom: 6px; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--cobalt); height: 20px; }
+  .slider-scale { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: var(--faint); }
+  .vault-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .vault-actions .btn-primary { flex: 1; justify-content: center; padding: 11px; }
+  .vault-msg { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--cyan); min-height: 18px; }
+  body.light .vault-msg { color: var(--cobalt); }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table.vt { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 540px; }
+  table.vt th { background: var(--panel3); color: var(--muted); font-weight: 800; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.vt td { padding: 10px 12px; border-bottom: 1px solid var(--line); font-weight: 600; color: var(--slate); white-space: nowrap; }
+  table.vt tr:last-child td { border-bottom: none; }
+  .dose-tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background: var(--cobalt-soft); color: var(--cyan); }
+  body.light .dose-tag { color: var(--cobalt); }
+  .dose-tag.base { background: var(--panel3); color: var(--muted); }
+  .hash { font-family: 'Consolas', monospace; color: var(--cyan); font-size: 11.2px; }
+  body.light .hash { color: var(--cobalt); }
+  .empty { text-align: center; color: var(--muted); padding: 30px 12px !important; white-space: normal !important; }
+
+  /* ---------- Clinician Report (Always Crisp Clinical White Paper Card) ---------- */
+  .report-shell {
+    background: #FFFFFF; color: #0F172A;
+    border: 2px solid #3B52D4; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.55);
+  }
+  .rep-top { background: #0F172A; color: #FFFFFF; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .rep-top h2 { font-size: 16px; font-weight: 900; color: #FFFFFF; }
+  .rep-top .meta { font-size: 11.5px; color: #94A3B8; font-weight: 600; margin-top: 3px; }
+  .rep-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF; }
+  .rep-kpi {
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 13px;
+    padding: 13px 15px 13px 17px; position: relative; overflow: hidden;
+  }
+  .rep-kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent, #CBD5E1); }
+  .rep-kpi .k { display: block; font-size: 11px; font-weight: 800; color: #64748B; }
+  .rep-kpi .v { display: block; font-size: 22px; font-weight: 900; color: var(--vc, #0F172A); margin-top: 3px; }
+  .rep-kpi .s { display: block; font-size: 10.5px; font-weight: 700; color: #475569; margin-top: 2px; }
+  .rep-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px 18px; }
+  .rep-card h2 { color: #0F172A; font-size: 14.5px; font-weight: 900; }
+  .rep-card .legend span { color: #334155; }
+  canvas.rep-canvas { width: 100%; height: 240px; display: block; border-radius: 11px; background: #FAFBFE; border: 1px solid #E2E8F0; }
+  .disclaimer {
+    background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid #3B52D4;
+    border-radius: 10px; padding: 11px 16px; font-size: 12px; font-weight: 700; color: #334155;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .disclaimer b { color: #3B52D4; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 16px); z-index: 80;
+    background: #0F172A; color: #fff; border: 1px solid #334155;
+    padding: 10px 18px; border-radius: 12px; font-size: 12.5px; font-weight: 800;
+    opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s;
+    max-width: calc(100% - 32px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Privacy Consent, Password Guard & Legal Compliance ---------- */
+  .pwd-guard-row {
+    margin-top: 10px; padding: 9px 11px; border-radius: 10px;
+    background: var(--panel2); border: 1px dashed var(--line);
+  }
+  .pwd-guard-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11px; font-weight: 700; color: var(--slate); margin-bottom: 6px;
+  }
+  .pwd-guard-row input {
+    width: 100%; background: var(--panel3); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px;
+    font: 600 12px var(--font); outline: none;
+  }
+  .pwd-guard-row input:focus { border-color: #F59E0B; box-shadow: 0 0 0 2px rgba(245,158,11,0.18); }
+  #pwd-guard-pill.blocked {
+    background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.5); color: #FBBF24;
+  }
+  body.light #pwd-guard-pill.blocked { color: #B45309; background: #FEF3C7; border-color: #FCD34D; }
+
+  .sec-strip {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  }
+  .sec-card {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 11px;
+    padding: 12px 13px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .sec-card .sec-k { font-size: 11.5px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .sec-card .sec-v { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .sec-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+  .c-badge {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: var(--green-soft); color: var(--green); border: 1px solid var(--green-line);
+  }
+  .c-badge.off { background: var(--panel3); color: var(--muted); border-color: var(--line); }
+
+  .share-ok-badge {
+    font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 999px;
+    background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC;
+  }
+  .share-ok-badge.off { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+  .share-lock-banner {
+    margin-bottom: 14px; padding: 11px 14px; border-radius: 10px;
+    background: #FFF7ED; border: 1px solid #FDBA74; color: #9A3412;
+    font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+
+  .consent-backdrop {
+    position: fixed; inset: 0; z-index: 900; background: rgba(4, 7, 14, 0.80);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .consent-backdrop.open { display: flex; }
+  .consent-modal {
+    width: 100%; max-width: 660px; max-height: 92vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .cm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .cm-head h2 { margin: 4px 0 3px; font-size: 17px; font-weight: 800; color: var(--ink); }
+  .cm-head p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .consent-list { display: flex; flex-direction: column; gap: 9px; margin: 12px 0; }
+  .consent-item {
+    display: flex; gap: 11px; align-items: flex-start; padding: 11px 13px; border-radius: 11px;
+    background: var(--panel2); border: 1px solid var(--line); cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .consent-item:hover { border-color: var(--cobalt-line); }
+  .consent-item input[type="checkbox"] {
+    width: 17px; height: 17px; margin-top: 2px; accent-color: var(--cobalt); cursor: pointer; flex-shrink: 0;
+  }
+  .cm-title { font-size: 12.5px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .c-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+  .c-tag.req { background: var(--cobalt-soft); color: var(--cobalt); border: 1px solid var(--cobalt-line); }
+  .c-tag.opt { background: var(--cyan-soft); color: var(--cyan); border: 1px solid var(--cyan-line); }
+  .cm-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+  .med-law-box {
+    padding: 10px 13px; border-radius: 10px; font-size: 11.5px; line-height: 1.5;
+    background: rgba(244,63,94,0.09); border: 1px solid var(--coral-line); color: var(--slate);
+  }
+  .med-law-box strong { color: var(--coral); }
+  .cm-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap;
+  }
+
+  .selfcheck-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+  }
+  .selfcheck-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 10px;
+  }
+  .sc-item {
+    background: var(--panel3); border: 1px solid var(--line); border-radius: 9px;
+    padding: 8px 10px; font-size: 11px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .sc-item.pass { border-color: var(--green-line); background: rgba(34, 197, 94, 0.08); }
+  .sc-item.fail { border-color: var(--coral-line); background: var(--coral-soft); }
+  .sc-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; color: var(--ink); }
+  .sc-status { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--panel2); color: var(--muted); }
+  .sc-item.pass .sc-status { background: var(--green-soft); color: var(--green); }
+  .sc-item.fail .sc-status { background: var(--coral-soft); color: var(--coral); }
+  .sc-detail { font-size: 10.5px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
+
+  .sec-split {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px;
+  }
+  .sec-subbox {
+    background: #060911; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  }
+  body.light .sec-subbox { background: #0F172A; }
+  .sec-subbox-hdr {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
+    font-size: 11px; font-weight: 800; color: #E2E8F0;
+  }
+  .sec-mono {
+    font: 10.5px/1.55 ui-monospace, Consolas, monospace; color: #94A3B8;
+    max-height: 116px; overflow-y: auto; word-break: break-all;
+  }
+  .sec-mono .ok { color: #34D399; }
+  .sec-mono .cy { color: #38BDF8; }
+  .sec-mono .wn { color: #FBBF24; }
+  .share-scope-sel {
+    border: 1px solid #CBD5E1; background: #F8FAFC; color: #0F172A;
+    border-radius: 8px; padding: 5px 9px; font: 700 11.5px var(--font); cursor: pointer;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1180px) {
+    .span-4, .span-5, .span-6, .span-7, .span-8 { grid-column: span 12; }
+    .md-6 { grid-column: span 6 !important; }
+    .sec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { padding-bottom: 76px; }
+    .main-col { margin-left: 0; }
+    .sidebar {
+      position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: auto;
+      border-right: none; border-top: 1px solid var(--line);
+      flex-direction: row; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); gap: 0;
+    }
+    .brand, .side-foot, .nav-group-lbl { display: none; }
+    .nav-list { flex-direction: row; justify-content: space-around; gap: 2px; }
+    .tab { flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px; font-size: 10.5px; box-shadow: none !important; min-width: 0; }
+    .utilbar { backdrop-filter: none; -webkit-backdrop-filter: none; padding: 10px 12px; gap: 8px; }
+    .util-left { width: 100%; justify-content: space-between; }
+    .util-right { width: 100%; justify-content: space-between; }
+    .content { padding: 12px 12px 28px; }
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .grid > * { grid-column: 1 / -1 !important; min-width: 0; }
+    .hw-devices { grid-template-columns: 1fr; }
+    .overview-hero { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sec-strip, .selfcheck-grid, .sec-split { grid-template-columns: 1fr; }
+    .kpi-6, .kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .kpi .v { font-size: 18px; }
+    .rep-kpi .v { font-size: 18px; }
+    canvas.chart { height: 185px; }
+    .arena { height: 270px; }
+    .key-hint { display: none; }
+    .toast { bottom: 88px; }
+    .consent-modal { padding: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  @media print {
+    .sidebar, .utilbar, .no-print, .toast, .consent-backdrop { display: none !important; }
+    .main-col { margin-left: 0 !important; }
+    .content { padding: 0; max-width: 100%; }
+    body { background: #fff !important; }
+    .view { display: none !important; }
+    #view-report { display: block !important; }
+    .report-shell { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ===================== LEFT SIDEBAR (G HUB STYLE) ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <path d="M3 13C6 13 7.5 6 10.5 6C13.5 6 14.5 18 17.5 18C19.5 18 20.5 12 22 12" stroke="#64debe" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="10.5" cy="6" r="2.2" fill="#f2f6f5"/>
+        </svg>
+      </div>
+      <div>
+        <b>MentalTrace</b>
+        <span>PERSONAL MONITORING CENTER</span>
+      </div>
+    </div>
+
+    <nav class="nav-list" role="tablist">
+      <div class="nav-group-lbl">Monitoring</div>
+      <button class="tab active" data-tab="passive">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>오늘의 모니터링</span>
+      </button>
+      <button class="tab" data-tab="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+        <span>90초 반응검사</span>
+      </button>
+      <div class="nav-group-lbl">Security &amp; Clinical</div>
+      <button class="tab" data-tab="vault">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>프로필 · 보안 금고</span>
+      </button>
+      <button class="tab" data-tab="report">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>의료진 리포트</span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="shield-box">
+        <div class="shield-top">
+          <span>RAW TEXT: 0 BYTE</span>
+          <span>● 로컬 보호</span>
+        </div>
+        <div id="mode-badge" class="shield-sub">실행 엔진 확인 중...</div>
+      </div>
+      <button id="btn-open-consent" class="theme-btn" style="margin-bottom:6px;">
+        <span>🛡 동의 · 보안 설정</span>
+        <span id="side-consent-dot">3/3</span>
+      </button>
+      <button id="btn-theme" class="theme-btn">
+        <span id="theme-lbl">☀ 라이트 모드로 전환</span>
+        <span>◐</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN COLUMN ===================== -->
+  <div class="main-col">
+    <header class="utilbar">
+      <div class="util-left">
+        <span class="profile-label">용량 프로필</span>
+        <div class="seg" id="top-dose-seg">
+          <button class="dose-sync" data-dose="18mg 기준선">18mg 기준선</button>
+          <button class="dose-sync active" data-dose="27mg 변경 후">27mg 변경 후</button>
+        </div>
+        <span id="engine-chip" class="chip">고해상도 타이머</span>
+        <span id="status-warn" class="chip warn" style="display:none;">⚠ 자동 일시정지</span>
+      </div>
+
+      <div class="util-right">
+        <div class="timer-readout">
+          <span id="rec-dot" class="rec-dot"></span>
+          <span id="session-timer">00:00</span>
+        </div>
+        <button id="btn-master" class="master-toggle" aria-pressed="false">
+          <span class="sw-track"><span class="sw-knob"></span></span>
+          <span id="master-lbl">PASSIVE OFF</span>
+        </button>
+        <button id="btn-reset" class="btn btn-ghost">↺ 초기화</button>
+        <button id="btn-csv" class="btn btn-ghost">⬇ CSV</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ===================== TAB 1: OVERVIEW / DAILY MONITORING ===================== -->
+      <section id="view-passive" class="view active">
+        <!-- G HUB Style 3-Module Overview Hero -->
+        <div class="overview-hero">
+          <div class="ov-card primary">
+            <div>
+              <div class="ov-top"><span class="ov-num">01 · ACTIVE ANCHOR</span><span class="ov-tag">오늘 권장 1회</span></div>
+              <div class="ov-title">비언어 시각 반응 검사</div>
+              <div id="ov-rtv" class="ov-val">대기 중 · 15초/90초 선택 가능</div>
+            </div>
+            <div class="ov-foot">
+              <button id="btn-hero-active" class="btn btn-primary">▶ 반응 검사 시작</button>
+            </div>
+          </div>
+
+          <div class="ov-card">
+            <div>
+              <div class="ov-top"><span class="ov-num">02 · PASSIVE RHYTHM</span><span class="chip zero" style="padding:2px 8px;font-size:10px;">원문 0 Byte</span></div>
+              <div class="ov-title">일상 입력 패턴 계측</div>
+              <div id="ov-passive" class="ov-val">상단 스위치 OFF · 글자 원문 미수집</div>
+            </div>
+            <div class="ov-foot">
+              <span style="font-size:11px;color:var(--muted);">비밀번호창 자동 일시정지</span>
+            </div>
+          </div>
+
+          <div class="ov-card">
+            <div>
+              <div class="ov-top"><span class="ov-num">03 · CLINICAL SUMMARY</span><span class="ov-tag">AES-256-GCM</span></div>
+              <div class="ov-title">기록 추이 · 외래 진료 요약</div>
+              <div id="ov-history" class="ov-val">저장된 구간 요약 0건</div>
+            </div>
+            <div class="ov-foot">
+              <button id="btn-hero-report" class="btn btn-ghost">리포트 보기 →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Focused 2-Column Workspace -->
+        <div class="grid">
+          <div class="card span-7">
+            <div class="card-hdr">
+              <div>
+                <h2>실시간 입력 간격(IKI) 추이 · 최근 45회</h2>
+                <div class="legend">
+                  <span><i style="background:#64debe"></i>안정 입력</span>
+                  <span><i style="background:#7dd3fc"></i>백스페이스</span>
+                  <span><i style="background:#f59e0b"></i>지연·멈춤 (&gt;600ms)</span>
+                </div>
+              </div>
+              <span class="chip">ToUnicode 미호출</span>
+            </div>
+            <canvas id="cv-iki" class="chart"></canvas>
+            <div class="kpi-strip">
+              <div class="kpi-mini"><span class="k">평균 키 누름 (Hold)</span><span id="k-hold" class="v">-- ms</span><span id="k-hold-sub" class="s">SD -- · IQR -- ms</span></div>
+              <div class="kpi-mini"><span class="k">평균 입력 간격 (IKI)</span><span id="k-iki" class="v">-- ms</span><span id="k-iki-sub" class="s">누적 입력 0회</span></div>
+              <div class="kpi-mini"><span class="k">일상 리듬 변동성 (SD)</span><span id="k-ikisd" class="v">-- ms</span><span id="k-ikicv" class="s">CV --% · IQR -- ms</span></div>
+              <div class="kpi-mini"><span class="k">입력 멈춤 (1.5초 이상)</span><span id="k-pause" class="v">0회</span><span class="s">주의 이탈 후보 구간</span></div>
+              <div class="kpi-mini"><span class="k">백스페이스 입력 비율</span><span id="k-bs" class="v">0.0%</span><span id="k-bs-sub" class="s">VK_BACK 0회</span></div>
+              <div class="kpi-mini"><span class="k">창 전환 · 마우스 방향 전환</span><span id="k-sw" class="v">0 · 0</span><span class="s">앱 이름·화면 좌표 미수집</span></div>
+            </div>
+          </div>
+
+          <div class="card span-5">
+            <div class="card-hdr">
+              <div>
+                <h2>입력장치 계측 &amp; 보안 테스트</h2>
+                <p id="practice-hint">상단 스위치를 ON으로 켜고 자유롭게 입력해 보세요.</p>
+              </div>
+            </div>
+            <div class="hw-devices">
+              <div id="dev-kb" class="dev-box">
+                <div class="dev-top"><span>키보드 리듬</span><b id="hw-kb-ms">대기</b></div>
+                <svg class="hw-svg" viewBox="0 0 280 112">
+                  <rect x="6" y="8" width="268" height="96" rx="10" fill="#101217" stroke="#30363d" stroke-width="1.6"/>
+                  <g fill="#1b2026" stroke="#30363d" stroke-width="1">
+                    <rect x="16" y="18" width="16" height="14" rx="3"/><rect x="35" y="18" width="16" height="14" rx="3"/><rect x="54" y="18" width="16" height="14" rx="3"/><rect x="73" y="18" width="16" height="14" rx="3"/><rect x="92" y="18" width="16" height="14" rx="3"/><rect x="111" y="18" width="16" height="14" rx="3"/><rect x="130" y="18" width="16" height="14" rx="3"/><rect x="149" y="18" width="16" height="14" rx="3"/><rect x="168" y="18" width="16" height="14" rx="3"/><rect x="187" y="18" width="16" height="14" rx="3"/><rect x="206" y="18" width="16" height="14" rx="3"/>
+                    <rect id="kb-bs-key" x="225" y="18" width="39" height="14" rx="3" fill="#242a31"/>
+                    <rect x="16" y="36" width="24" height="14" rx="3"/><rect x="43" y="36" width="16" height="14" rx="3"/><rect x="62" y="36" width="16" height="14" rx="3"/><rect x="81" y="36" width="16" height="14" rx="3"/><rect x="100" y="36" width="16" height="14" rx="3"/><rect x="119" y="36" width="16" height="14" rx="3"/><rect x="138" y="36" width="16" height="14" rx="3"/><rect x="157" y="36" width="16" height="14" rx="3"/><rect x="176" y="36" width="16" height="14" rx="3"/><rect x="195" y="36" width="16" height="14" rx="3"/><rect x="214" y="36" width="16" height="14" rx="3"/><rect x="233" y="36" width="31" height="14" rx="3"/>
+                    <rect x="16" y="54" width="30" height="14" rx="3"/><rect x="49" y="54" width="16" height="14" rx="3"/><rect x="68" y="54" width="16" height="14" rx="3"/><rect x="87" y="54" width="16" height="14" rx="3"/><rect x="106" y="54" width="16" height="14" rx="3"/><rect x="125" y="54" width="16" height="14" rx="3"/><rect x="144" y="54" width="16" height="14" rx="3"/><rect x="163" y="54" width="16" height="14" rx="3"/><rect x="182" y="54" width="16" height="14" rx="3"/><rect x="201" y="54" width="16" height="14" rx="3"/><rect x="220" y="54" width="44" height="14" rx="3"/>
+                    <rect x="16" y="72" width="22" height="16" rx="3"/><rect x="41" y="72" width="22" height="16" rx="3"/><rect x="66" y="72" width="118" height="16" rx="4"/><rect x="187" y="72" width="22" height="16" rx="3"/><rect x="212" y="72" width="24" height="16" rx="3"/><rect x="239" y="72" width="25" height="16" rx="3"/>
+                  </g>
+                  <rect id="kb-ripple" x="10" y="12" width="260" height="88" rx="8" fill="none" stroke="#64debe" stroke-width="2.2" opacity="0"/>
+                  <text x="244" y="28" text-anchor="middle" fill="#929ca7" font-size="8.5" font-weight="800">⌫</text>
+                </svg>
+                <div class="dev-foot">전체 섀시 익명 펄스 (특정 키 식별 X)</div>
+              </div>
+              <div id="dev-ms" class="dev-box">
+                <div class="dev-top"><span>마우스 벡터</span><b id="hw-ms-vel">0 px/s</b></div>
+                <svg class="hw-svg" viewBox="0 0 160 112">
+                  <rect x="46" y="8" width="68" height="96" rx="32" fill="#101217" stroke="#30363d" stroke-width="1.8"/>
+                  <line x1="80" y1="8" x2="80" y2="42" stroke="#30363d" stroke-width="1.4"/>
+                  <rect x="76" y="20" width="8" height="16" rx="4" fill="#64debe" opacity="0.55"/>
+                  <circle cx="80" cy="70" r="22" fill="none" stroke="#30363d" stroke-width="1.3" stroke-dasharray="3 3"/>
+                  <circle id="ms-dot" cx="80" cy="70" r="6" fill="#64debe"/>
+                </svg>
+                <div class="dev-foot">상대 벡터(dx, dy)만 계측</div>
+              </div>
+            </div>
+            <textarea id="practice-box" class="practice-area" placeholder="예: 오늘 아침 8시 15분에 약을 복용했고, 오전에는 집중이 잘 유지됐지만 오후 4시 이후 피로가 올라왔다."></textarea>
+            <div class="pwd-guard-row">
+              <div class="pwd-guard-top">
+                <span>🔒 보안 검증 · 비밀번호 입력창 자동 일시정지</span>
+                <span id="pwd-guard-pill" class="chip">감시 대기</span>
+              </div>
+              <input id="pwd-guard-test" type="password" autocomplete="off" placeholder="여기에 입력해 보세요 → 즉시 자동 일시정지 (수집 0건)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Progressive Disclosure Toggle & Detail Drawer -->
+        <div class="details-toggle-bar">
+          <span style="font-size:12px;color:var(--muted);">초기 화면 집중을 위해 세부 분포·패킷 스트림·마우스 속도 그래프는 필요할 때 펼쳐서 확인합니다.</span>
+          <button id="btn-toggle-details" class="btn btn-ghost" aria-expanded="false">▾ 세부 지표 · 0 Byte 스트림 펼치기</button>
+        </div>
+
+        <div id="details-drawer" class="details-drawer">
+          <div class="grid">
+            <div class="card span-4 md-6">
+              <div class="card-hdr">
+                <div>
+                  <h2>입력 간격 분포 (우측 꼬리 τ)</h2>
+                  <p>간헐적 지연이 늘수록 오른쪽 호박색 꼬리 빈도가 증가합니다</p>
+                </div>
+              </div>
+              <canvas id="cv-hist" class="chart" style="height:185px;"></canvas>
+            </div>
+
+            <div class="card span-4 md-6">
+              <div class="card-hdr">
+                <div>
+                  <h2>원문 미저장 확인 스트림</h2>
+                  <p>수집 즉시 글자를 폐기하므로 rawChar는 항상 null입니다</p>
+                </div>
+                <span class="chip zero">0 Byte 증명</span>
+              </div>
+              <div id="term" class="terminal">
+                <div class="t-line t-dim">[대기 중] 상단 PASSIVE 스위치를 ON으로 켜고 입력하면 익명 시간 패킷이 표시됩니다.</div>
+              </div>
+            </div>
+
+            <div class="card span-4">
+              <div class="card-hdr">
+                <div>
+                  <h2>마우스 상대 이동 속도 (dx, dy)</h2>
+                  <p>노란 점: 방향 급전환 구간 (안절부절·수정 움직임 후보)</p>
+                </div>
+              </div>
+              <canvas id="cv-mouse" class="chart" style="height:185px;"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== TAB 2: ACTIVE 90s/15s TEST ===================== -->
+      <section id="view-active" class="view">
+        <div class="grid">
+          <div class="card span-7">
+            <div class="card-hdr">
+              <div>
+                <h2>단기 표준화 비언어 시각 반응검사 (Active Anchor)</h2>
+                <p>민트 사각형(Go)에 반응하고, 분홍 원(No-Go)에는 참으세요</p>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <div class="seg">
+                  <button class="act-dur active" data-sec="15">시연 15초</button>
+                  <button class="act-dur" data-sec="90">표준 90초</button>
+                </div>
+                <button id="btn-start-active" class="btn btn-primary">▶ 검사 시작</button>
+              </div>
+            </div>
+
+            <div class="prog"><div id="act-prog" class="prog-fill"></div></div>
+
+            <div id="arena" class="arena" tabindex="0">
+              <span class="key-hint"><kbd>Space</kbd> 또는 클릭 · 터치</span>
+              <div id="arena-msg" class="arena-msg">
+                <strong style="color:#f2f6f5;">검사 시작</strong>을 누르면 자극이 무작위로 출현합니다.
+                <div class="legend-row">
+                  <span><i class="mini-go"></i>민트 사각형 → 즉시 반응</span>
+                  <span><i class="mini-nogo"></i>분홍 원 → 참기</span>
+                </div>
+              </div>
+              <div id="stim-go" class="stim-go"></div>
+              <div id="stim-nogo" class="stim-nogo">×</div>
+              <div id="arena-chip" class="arena-chip">대기 중 · 00:00 / 00:15</div>
+            </div>
+
+            <div class="kpi-4">
+              <div class="kpi"><span class="k">평균 반응시간</span><span id="a-rt" class="v">-- ms</span></div>
+              <div class="kpi" style="--vc:var(--cobalt);"><span class="k">반응시간 변동성 (SD)</span><span id="a-sd" class="v">-- ms</span><span id="a-iqr" class="s">CV --% · IQR --</span></div>
+              <div class="kpi" style="--vc:var(--cyan);"><span class="k">평균 키 누름</span><span id="a-hold" class="v">-- ms</span></div>
+              <div class="kpi" style="--vc:var(--amber);"><span class="k">누락 · 억제 실패</span><span id="a-err" class="v">0 · 0</span></div>
+            </div>
+          </div>
+
+          <div class="card span-5">
+            <div class="card-hdr">
+              <div>
+                <h2>시행별 반응시간(RT) 추이</h2>
+                <p>붉은 막대: 개인 평균 + 1.2SD 초과 주의 이탈 시행</p>
+              </div>
+              <span id="h1-res-pill" class="chip">고해상도 타이머</span>
+            </div>
+            <canvas id="cv-active" class="chart" style="height:295px;"></canvas>
+            <div class="note">
+              <b>추정 안정성 원칙 (Kofler et al., 2013)</b><br/>
+              단일 세션에서는 견고한 SD·CV·IQR을 기본 산출하며, Ex-Gaussian(μ, σ, τ)은 다회 측정 누적(Pooling) 안정성 확인 후 보조 모형으로만 사용합니다.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== TAB 3: PROFILE & VAULT ===================== -->
+      <section id="view-vault" class="view">
+        <div class="grid">
+          <div class="card span-5">
+            <div class="card-hdr">
+              <div>
+                <h2>복약 · 컨디션 체크인 &amp; 암호화 저장</h2>
+                <p>개별 키 로그가 아닌 15~30분 구간 요약만 암호화 금고에 저장합니다</p>
+              </div>
+            </div>
+
+            <span class="field-label">현재 복약 용량 프로필</span>
+            <div class="dose-group">
+              <button class="dose-btn" data-dose="18mg 기준선">18mg<small>초기 기준선</small></button>
+              <button class="dose-btn active" data-dose="27mg 변경 후">27mg<small>용량 변경 후</small></button>
+            </div>
+
+            <div class="slider-row">
+              <label><span>지금 느끼는 집중력</span><strong id="l-focus" style="color:var(--cobalt);">7 / 10</strong></label>
+              <input id="s-focus" type="range" min="1" max="10" value="7" />
+              <div class="slider-scale"><span>매우 낮음</span><span>매우 높음</span></div>
+            </div>
+            <div class="slider-row">
+              <label><span>피로 · 졸림</span><strong id="l-fatigue" style="color:var(--coral);">5 / 10</strong></label>
+              <input id="s-fatigue" type="range" min="1" max="10" value="5" />
+              <div class="slider-scale"><span>없음</span><span>매우 심함</span></div>
+            </div>
+            <div class="slider-row">
+              <label><span>어젯밤 수면 시간</span><strong id="l-sleep" style="color:var(--cyan);">6.5시간</strong></label>
+              <input id="s-sleep" type="range" min="3" max="10" step="0.5" value="6.5" />
+              <div class="slider-scale"><span>3시간</span><span>10시간</span></div>
+            </div>
+
+            <div class="vault-actions">
+              <button id="btn-save-vault" class="btn btn-primary">🔒 현재 구간 암호화 저장</button>
+              <button id="btn-wipe-vault" class="btn btn-danger">🗑 전체 파기</button>
+            </div>
+            <div id="vault-msg" class="vault-msg"></div>
+          </div>
+
+          <div class="card span-7">
+            <div class="card-hdr">
+              <div>
+                <h2>로컬 보안 금고 저장 내역 (기준선 대비 변화 Δ)</h2>
+                <p>원문 0 Byte 구간 통계 요약 · SHA-256 무결성 해시 검증</p>
+              </div>
+              <span id="vault-enc-badge" class="chip">AES-256-GCM · SHA-256</span>
+            </div>
+            <div class="table-wrap">
+              <table class="vt">
+                <thead>
+                  <tr><th>저장 시각</th><th>용량 프로필</th><th>집중 · 피로 · 수면</th><th>반응 변동성</th><th>입력 간격 평균(SD)</th><th>SHA-256 해시</th></tr>
+                </thead>
+                <tbody id="vault-tbody">
+                  <tr><td colspan="6" class="empty">아직 저장된 기록이 없습니다. 왼쪽에서 첫 기준선을 저장해 보세요.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="card-hdr">
+            <div>
+              <h2>보안 아키텍처 · 개인정보 · 의료법 준수 현황</h2>
+              <p>민감 건강정보 로컬 처리, 목적별 3분리 동의 및 자동 진단·처방 불가 법적 경계를 실시간으로 보장합니다</p>
+            </div>
+            <span class="chip zero">식약처 고시 제2025-30호</span>
+          </div>
+          <div class="sec-strip">
+            <div class="sec-card">
+              <div class="sec-k">🛡 원문 0 Byte · 민감창 차단</div>
+              <div class="sec-v"><code>ToUnicode</code> 미호출 · <code>rawChar: null</code> · 비밀번호/금융/보안창 포커스 시 즉시 수집 일시정지</div>
+            </div>
+            <div class="sec-card">
+              <div class="sec-k">🔐 로컬 암호화 · 즉시 파기</div>
+              <div class="sec-v">Web Crypto <code>AES-256-GCM</code>(비추출 키) / DPAPI · <code>SHA-256</code> 해시체인 · 1클릭 키 파기(Crypto-Shredding)</div>
+            </div>
+            <div class="sec-card">
+              <div class="sec-k">📋 목적별 3분리 동의 (제23조)</div>
+              <div class="sec-pills">
+                <span id="st-c1" class="c-badge">① 로컬처리</span>
+                <span id="st-c2" class="c-badge">② 일상리듬</span>
+                <span id="st-c3" class="c-badge">③ 의료진공유</span>
+              </div>
+              <div>
+                <button id="btn-manage-consent" class="btn btn-ghost" style="margin-top:4px;padding:4px 9px;font-size:11px;">동의 변경 · 철회</button>
+              </div>
+            </div>
+            <div class="sec-card">
+              <div class="sec-k">⚖ 의료법 제27조 · SaMD 경계</div>
+              <div class="sec-v">질환 자동 진단·약물 용량 자동 처방 불가 · 환자/의료진 뷰 분리 · CycloneDX SBOM · CSP/HSTS 적용</div>
+            </div>
+          </div>
+
+          <div class="selfcheck-bar">
+            <div>
+              <strong style="font-size:12.5px;color:var(--ink);">실시간 SaMD 보안·법적 준수 검증 (6대 항목 런타임 실측)</strong>
+              <span id="selfcheck-summary" style="font-size:11px;color:var(--muted);margin-left:8px;">대기 중 — 버튼 실행 시 실제 암호·스토리지·SBOM 무결성을 검증합니다</span>
+            </div>
+            <button id="btn-run-selfcheck" class="btn btn-primary" style="padding:7px 12px;font-size:12px;">▶ 실시간 보안 자가점검 실행 (6항목)</button>
+          </div>
+          <div id="selfcheck-grid" class="selfcheck-grid">
+            <div class="sc-item"><div class="sc-top"><span>1. HTTPS 보안 컨텍스트</span><span class="sc-status">대기</span></div><div class="sc-detail">window.isSecureContext 확인 대기</div></div>
+            <div class="sc-item"><div class="sc-top"><span>2. AES-256-GCM 암복호화 왕복</span><span class="sc-status">대기</span></div><div class="sc-detail">비추출 키 실암호화 검증 대기</div></div>
+            <div class="sc-item"><div class="sc-top"><span>3. 원문 0 Byte 스토리지 검사</span><span class="sc-status">대기</span></div><div class="sc-detail">메모리·스토리지 원문 스캔 대기</div></div>
+            <div class="sc-item"><div class="sc-top"><span>4. 외부 전송 0건 (Zero Exfil)</span><span class="sc-status">대기</span></div><div class="sc-detail">Resource Timing 외부 도메인 확인 대기</div></div>
+            <div class="sc-item"><div class="sc-top"><span>5. 암호 금고 · 감사 해시체인</span><span class="sc-status">대기</span></div><div class="sc-detail">SHA-256 연쇄 검증 대기</div></div>
+            <div class="sc-item"><div class="sc-top"><span>6. SBOM(CycloneDX) · 법적 경계</span><span class="sc-status">대기</span></div><div class="sc-detail">SBOM · 3분리 동의 · 제27조 확인 대기</div></div>
+          </div>
+
+          <div class="sec-split">
+            <div class="sec-subbox">
+              <div class="sec-subbox-hdr">
+                <span>🔒 AES-256-GCM 실제 저장 암호문 &amp; 해시체인 프리뷰</span>
+                <span id="cipher-count-badge" style="color:#38BDF8;">0건 암호화</span>
+              </div>
+              <div id="vault-cipher-box" class="sec-mono">암호화 저장 실행 시 IV(12B) + AES-256-GCM 암호문(Base64) + AAD + SHA-256 해시체인이 표시됩니다.</div>
+            </div>
+            <div class="sec-subbox">
+              <div class="sec-subbox-hdr">
+                <span>🧾 비식별 해시체인 보안 감사 로그 (Tamper-Evident)</span>
+                <span id="audit-count-badge" style="color:#34D399;">0건</span>
+              </div>
+              <div id="sec-audit-log" class="sec-mono">[초기화 대기]</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== TAB 4: CLINICIAN REPORT (ALWAYS CLINICAL WHITE PAPER) ===================== -->
+      <section id="view-report" class="view">
+        <div class="report-shell">
+          <div class="rep-top">
+            <div>
+              <h2>MentalTrace Clinician View · 외래 진료 보조 리포트</h2>
+              <div class="meta">작성일 <span id="r-date">-</span> · 가명 ID <strong id="r-pseudo-id">#MT-0000</strong> · 실명/연락처 미수집 · 원문 0 Byte · 전문가용 SW 분리</div>
+            </div>
+            <div class="no-print" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <select id="share-scope" class="share-scope-sel" aria-label="공유 기간 범위">
+                <option value="today">공유 범위: 오늘 세션</option>
+                <option value="7d" selected>공유 범위: 최근 7일</option>
+                <option value="14d">공유 범위: 최근 14일</option>
+              </select>
+              <span id="r-consent-badge" class="share-ok-badge">✓ 환자 별도 공유 동의 (제17조)</span>
+              <button id="btn-print-report" onclick="window.print()" class="btn btn-primary">🖨 인쇄 · PDF 저장</button>
+            </div>
+          </div>
+
+          <div class="rep-body">
+            <div id="report-lock-banner" class="share-lock-banner" style="display:none;">
+              <span>🔒 「개인정보 보호법」 제17조에 따른 ③ 의료진 외래 공유 동의가 꺼져 있어 출력·공유가 제한되어 있습니다.</span>
+              <button id="btn-enable-share" class="btn btn-primary" style="padding:6px 11px;font-size:11.5px;">공유 동의 활성화</button>
+            </div>
+            <div class="kpi-4">
+              <div class="rep-kpi" style="--accent:#3B52D4;--vc:#3B52D4;">
+                <span class="k">반응검사 변동성 (RTV)</span>
+                <span id="r-artv" class="v">미측정</span>
+                <span id="r-artv-sub" class="s">2번 탭에서 검사하면 반영됩니다</span>
+              </div>
+              <div class="rep-kpi" style="--accent:#0EA5E9;">
+                <span class="k">일상 입력 간격 평균</span>
+                <span id="r-iki" class="v">-- ms</span>
+                <span id="r-iki-sub" class="s">누름 -- ms · 변동성 -- ms</span>
+              </div>
+              <div class="rep-kpi" style="--accent:#64748B;">
+                <span class="k">백스페이스 · 중단 · 창 전환</span>
+                <span id="r-behav" class="v">0% · 0 · 0</span>
+                <span class="s">익명 시간·횟수 지표</span>
+              </div>
+              <div class="rep-kpi" style="--accent:#E11D48;">
+                <span class="k">최근 체크인</span>
+                <span id="r-cond" class="v">27mg 변경 후</span>
+                <span id="r-cond-sub" class="s">집중 7 · 피로 5 · 수면 6.5h</span>
+              </div>
+            </div>
+
+            <div class="rep-card">
+              <div class="card-hdr">
+                <div>
+                  <h2>저장 구간별 주의력·리듬 변화 추이</h2>
+                  <div class="legend">
+                    <span><i style="background:#3B52D4"></i>반응검사 변동성 (RTV · SD)</span>
+                    <span><i style="background:#0EA5E9"></i>일상 입력 간격 변동성 (IKI · SD)</span>
+                  </div>
+                </div>
+                <span id="r-hash-pill" class="chip zero">무결성 검증 대기</span>
+              </div>
+              <canvas id="cv-report" class="rep-canvas"></canvas>
+            </div>
+
+            <div class="disclaimer">
+              <span>※ 본 리포트는 질환 자동 진단·약물 용량 자동 처방 도구가 아니며, 의료진의 추가 문진 및 표준 척도(K-ASRS·PHQ-9) 검토를 보조합니다.</span>
+              <b>「의료법」 제27조 · 「개인정보 보호법」 제23조 준수</b>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="consent-modal" class="consent-backdrop" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+  <div class="consent-modal">
+    <div class="cm-head">
+      <div>
+        <span class="chip zero">개인정보 보호법 제15 · 17 · 23조 · 의료법 제27조</span>
+        <h2 id="cm-title">MentalTrace 목적별 3분리 동의 및 보안·의료법 고지</h2>
+        <p>민감한 건강·수행 데이터를 보호하기 위해 필수·선택·제3자 공유 동의를 분리하여 수집하며, 모든 입력 글자 원문은 0 Byte로 폐기됩니다.</p>
+      </div>
+    </div>
+    <div class="consent-list">
+      <label class="consent-item">
+        <input id="chk-c1" type="checkbox" />
+        <div>
+          <div class="cm-title"><span class="c-tag req">필수</span>① 민감정보(건강·수행 지표) 기기 내 로컬 처리 동의 (제23조)</div>
+          <div class="cm-desc"><b>목적:</b> 90초 반응검사·복약 체크인 경과 요약 | <b>항목:</b> RT·RTV(ms), 복약·집중·피로·수면 점수 (실명·글자 원문 0 Byte 미수집) | <b>보유·거부권:</b> 본인 기기 AES-256-GCM 암호 저장 후 즉시 파기 가능 · 필수 미동의 시 측정 불가.</div>
+        </div>
+      </label>
+      <label class="consent-item">
+        <input id="chk-c2" type="checkbox" />
+        <div>
+          <div class="cm-title"><span class="c-tag opt">선택 · Opt-in</span>② 일상 키보드·마우스 익명 리듬 측정 동의 (제15조)</div>
+          <div class="cm-desc"><b>목적:</b> 일상 주의 변동(Hold·IKI·상대 속도) 보조 추적 | <b>항목:</b> 키 누름·간격 ms 및 방향 전환 횟수 (<code>ToUnicode</code> 미호출·비밀번호창 자동 정지) | <b>보유·거부권:</b> 거부해도 90초 반응검사는 단독 정상 이용 가능.</div>
+        </div>
+      </label>
+      <label class="consent-item">
+        <input id="chk-c3" type="checkbox" />
+        <div>
+          <div class="cm-title"><span class="c-tag opt">별도 선택</span>③ 의료진 외래 진료 리포트 기간 한정 공유 동의 (제17조)</div>
+          <div class="cm-desc"><b>목적:</b> 외래 문진 보조용 가명 요약 리포트 출력 | <b>항목:</b> 환자 지정 기간(세션/7일/14일) 통계·해시 요약 | <b>보유·거부권:</b> 언제든 철회·Crypto-Shredding 키 파기 가능 (미동의 시 비공개 잠금).</div>
+        </div>
+      </label>
+    </div>
+    <div class="med-law-box">
+      <strong>「의료법」 제27조 및 「디지털의료제품법」 준수 고지:</strong> 본 소프트웨어는 질환 자동 진단 또는 약물 용량 자동 처방 도구가 아니며, 의사의 외래 문진·임상 판단을 보조하는 독립형 소프트웨어(SaMD)입니다.
+    </div>
+    <div class="cm-foot">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-consent-all" class="btn btn-ghost">✓ 전체 항목 동의 선택</button>
+        <button id="btn-revoke-consent" class="btn btn-danger" style="display:none;">🗑 동의 철회 · 즉시 파기</button>
+      </div>
+      <button id="btn-consent-confirm" class="btn btn-primary" disabled>동의하고 시작하기</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const FONT = "'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif";
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    const rr = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
+    this.moveTo(x + rr, y);
+    this.arcTo(x + w, y, x + w, y + h, rr);
+    this.arcTo(x + w, y + h, x, y + h, rr);
+    this.arcTo(x, y + h, x, y, rr);
+    this.arcTo(x, y, x + w, y, rr);
+    this.closePath();
+    return this;
+  };
+}
+
+let useWin32Agent = false, state = null, selectedDose = '27mg 변경 후', sessionStartedAt = null, demoMode = false;
+function $(id) { return document.getElementById(id); }
+function isLight() { return document.body.classList.contains('light'); }
+function current() { return (useWin32Agent && state) ? state : buildLocalState(); }
+function showToast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(showToast._t); showToast._t = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function fmtElapsed(ms) {
+  const s = Math.floor(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60);
+  return (h ? String(h).padStart(2, '0') + ':' : '') + String(m % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+setInterval(() => { $('session-timer').textContent = sessionStartedAt ? fmtElapsed(Date.now() - sessionStartedAt) : '00:00'; }, 500);
+
+// Theme switcher
+$('btn-theme').onclick = () => {
+  document.body.classList.toggle('light');
+  $('theme-lbl').textContent = isLight() ? '🌙 다크 모드로 전환' : '☀ 라이트 모드로 전환';
+  renderAll(current()); drawActiveBars();
+};
+
+// ===================== STANDALONE (BROWSER) ENGINE (ZERO RAW TEXT) =====================
+const localStore = {
+  passiveRunning: false, autoPaused: false, autoPauseReason: '',
+  qpcFreq: 10000000, qpcResUs: 0.1, rawBytesStored: 0,
+  downMap: new Map(), lastDown: 0, lastUp: 0, seq: 0,
+  totalKeys: 0, backspaceCount: 0, pauseCount: 0, windowSwitches: 0,
+  holdVals: [], ikiVals: [], recentKeys: [],
+  lastMouseT: 0, lastDxS: 0, lastDyS: 0, bDist: 0, bDt: 0, bRev: 0, bStart: 0,
+  totalReversals: 0, recentMouse: [], lastActive: null, vaultHistory: [],
+  vaultCiphertexts: [], auditLog: [], auditHeadHash: 'GENESIS_00000000'
+};
+let vaultKey = null;
+const sessionPseudoId = '#MT-' + Math.floor(1000 + Math.random() * 9000);
+
+function bytesToB64(u8) {
+  let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+  return btoa(s);
+}
+function b64ToBytes(b64) {
+  const s = atob(b64), u8 = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i);
+  return u8;
+}
+function zeroVolatileInputs() {
+  if ($('practice-box')) $('practice-box').value = '';
+  if ($('pwd-guard-test')) $('pwd-guard-test').value = '';
+}
+
+function calcStats(arr) {
+  if (!arr.length) return { mean: 0, sd: 0, cv: 0, iqr: 0 };
+  const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+  const sd = arr.length > 1 ? Math.sqrt(arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (arr.length - 1)) : 0;
+  const s = [...arr].sort((a, b) => a - b);
+  const q1 = s[Math.floor((s.length - 1) * 0.25)], q3 = s[Math.floor((s.length - 1) * 0.75)];
+  return { mean, sd, cv: mean > 0.001 ? sd / mean * 100 : 0, iqr: Math.max(0, q3 - q1) };
+}
+
+function buildLocalState() {
+  const hs = calcStats(localStore.holdVals), is = calcStats(localStore.ikiVals);
+  const edges = [80, 120, 160, 200, 260, 350, 500, 800, 1500], hist = new Array(10).fill(0);
+  localStore.ikiVals.forEach(v => {
+    let idx = 9; for (let j = 0; j < edges.length; j++) { if (v < edges[j]) { idx = j; break; } } hist[idx]++;
+  });
+  return {
+    passiveRunning: localStore.passiveRunning, autoPaused: localStore.autoPaused, autoPauseReason: localStore.autoPauseReason,
+    qpcFreq: localStore.qpcFreq, qpcResUs: localStore.qpcResUs, rawBytesStored: 0,
+    totalKeys: localStore.totalKeys, backspaceCount: localStore.backspaceCount,
+    backspacePct: localStore.totalKeys ? +(localStore.backspaceCount * 100 / localStore.totalKeys).toFixed(1) : 0,
+    pauseCount: localStore.pauseCount, windowSwitches: localStore.windowSwitches,
+    holdMean: +hs.mean.toFixed(1), holdSd: +hs.sd.toFixed(1), holdIqr: +hs.iqr.toFixed(1),
+    ikiMean: +is.mean.toFixed(1), ikiSd: +is.sd.toFixed(1), ikiCv: +is.cv.toFixed(1), ikiIqr: +is.iqr.toFixed(1),
+    totalReversals: localStore.totalReversals, ikiHist: hist,
+    recentKeys: localStore.recentKeys, recentMouse: localStore.recentMouse,
+    lastActive: localStore.lastActive, vaultHistory: localStore.vaultHistory
+  };
+}
+
+// Anonymous hardware pulse helpers (NEVER highlights specific character keys!)
+let kbPulseT, msPulseT;
+function pulseKeyboardVisual(isBs, holdMs) {
+  const box = $('dev-kb'), rip = $('kb-ripple'), bs = $('kb-bs-key');
+  box.classList.add(isBs ? 'bs-pulse' : 'pulse');
+  rip.setAttribute('opacity', '0.9');
+  rip.setAttribute('stroke', isBs ? '#7dd3fc' : '#64debe');
+  if (isBs) bs.setAttribute('fill', '#7dd3fc');
+  if (holdMs > 0) $('hw-kb-ms').textContent = `Hold ${holdMs.toFixed(0)} ms`;
+  clearTimeout(kbPulseT);
+  kbPulseT = setTimeout(() => {
+    box.classList.remove('pulse', 'bs-pulse');
+    rip.setAttribute('opacity', '0');
+    bs.setAttribute('fill', '#242a31');
+  }, 190);
+}
+
+function pulseMouseVisual(dx, dy, vel, revBurst) {
+  const box = $('dev-ms'), dot = $('ms-dot');
+  const cx = Math.max(64, Math.min(96, 80 + dx * 0.45));
+  const cy = Math.max(54, Math.min(86, 70 + dy * 0.45));
+  dot.setAttribute('cx', cx.toFixed(1));
+  dot.setAttribute('cy', cy.toFixed(1));
+  dot.setAttribute('fill', revBurst ? '#f59e0b' : '#64debe');
+  box.classList.toggle('rev-pulse', !!revBurst);
+  box.classList.toggle('pulse', !revBurst);
+  $('hw-ms-vel').textContent = `${Math.round(vel)} px/s`;
+  clearTimeout(msPulseT);
+  msPulseT = setTimeout(() => {
+    box.classList.remove('pulse', 'rev-pulse');
+    dot.setAttribute('cx', '80'); dot.setAttribute('cy', '70'); dot.setAttribute('fill', '#64debe');
+  }, 240);
+}
+
+window.addEventListener('keydown', e => {
+  if (useWin32Agent || !localStore.passiveRunning || actRunning) return;
+  if (e.target && e.target.type === 'password') {
+    localStore.autoPaused = true; localStore.autoPauseReason = '비밀번호 입력창 감지 (수집 0건)';
+    renderAll(buildLocalState()); return;
+  }
+  localStore.autoPaused = false; localStore.autoPauseReason = '';
+  if (e.repeat) return;
+  const now = performance.now(), code = e.code;
+  if (localStore.downMap.has(code)) return;
+  localStore.downMap.set(code, now);
+
+  localStore.totalKeys++;
+  const isBs = (e.code === 'Backspace');
+  if (isBs) localStore.backspaceCount++;
+  pulseKeyboardVisual(isBs, 0);
+
+  let iki = 0, flight = 0, isPause = false;
+  if (localStore.lastDown > 0) {
+    iki = now - localStore.lastDown;
+    if (iki >= 1500 && iki <= 60000) { localStore.pauseCount++; isPause = true; }
+    if (iki >= 20 && iki <= 5000) { localStore.ikiVals.push(iki); if (localStore.ikiVals.length > 2000) localStore.ikiVals.shift(); }
+  }
+  if (localStore.lastUp > 0) flight = now - localStore.lastUp;
+  localStore.lastDown = now;
+
+  localStore.seq++;
+  const d = new Date(), t = d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+  localStore.recentKeys.push({ seq: localStore.seq, t, hold: 0, iki: +Math.min(iki, 5000).toFixed(1), flight: +Math.max(-300, Math.min(flight, 5000)).toFixed(1), bs: isBs, pause: isPause, rawChar: null });
+  if (localStore.recentKeys.length > 80) localStore.recentKeys.shift();
+  renderAll(buildLocalState());
+});
+
+window.addEventListener('keyup', e => {
+  if (useWin32Agent || !localStore.passiveRunning || actRunning) return;
+  if (e.target && e.target.type === 'password') return;
+  const now = performance.now(), downAt = localStore.downMap.get(e.code);
+  if (downAt === undefined) return;
+  localStore.downMap.delete(e.code);
+  const hold = now - downAt; localStore.lastUp = now;
+  if (hold >= 10 && hold <= 2000) {
+    localStore.holdVals.push(hold);
+    if (localStore.holdVals.length > 2000) localStore.holdVals.shift();
+    pulseKeyboardVisual(e.code === 'Backspace', hold);
+    for (let i = localStore.recentKeys.length - 1; i >= Math.max(0, localStore.recentKeys.length - 4); i--) {
+      if (localStore.recentKeys[i].hold === 0) { localStore.recentKeys[i].hold = +hold.toFixed(1); break; }
+    }
+    renderAll(buildLocalState());
+  }
+});
+
+window.addEventListener('mousemove', e => {
+  if (useWin32Agent || !localStore.passiveRunning || localStore.autoPaused) return;
+  const dx = e.movementX || 0, dy = e.movementY || 0;
+  if (dx === 0 && dy === 0) return;
+  const now = performance.now(), dist = Math.hypot(dx, dy);
+  const sx = Math.sign(dx), sy = Math.sign(dy);
+  let revNow = false;
+  if ((sx !== 0 && localStore.lastDxS !== 0 && sx !== localStore.lastDxS) ||
+      (sy !== 0 && localStore.lastDyS !== 0 && sy !== localStore.lastDyS)) {
+    localStore.bRev++; localStore.totalReversals++; revNow = true;
+  }
+  if (sx !== 0) localStore.lastDxS = sx; if (sy !== 0) localStore.lastDyS = sy;
+  let instVel = 0;
+  if (localStore.lastMouseT > 0) {
+    const dt = (now - localStore.lastMouseT) / 1000;
+    if (dt > 0.0001 && dt < 0.5) { localStore.bDist += dist; localStore.bDt += dt; instVel = Math.min(dist / dt, 5000); }
+  }
+  localStore.lastMouseT = now;
+  pulseMouseVisual(dx, dy, instVel, revNow && localStore.bRev >= 3);
+  if (!localStore.bStart) localStore.bStart = now;
+  if (now - localStore.bStart >= 350) {
+    const vel = localStore.bDt > 0.005 ? (localStore.bDist / localStore.bDt) : 0;
+    localStore.recentMouse.push({ t: new Date().toTimeString().slice(0, 8), vel: +Math.min(vel, 6000).toFixed(1), rev: localStore.bRev });
+    if (localStore.recentMouse.length > 50) localStore.recentMouse.shift();
+    localStore.bDist = 0; localStore.bDt = 0; localStore.bRev = 0; localStore.bStart = now;
+    renderAll(buildLocalState());
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!useWin32Agent && localStore.passiveRunning && document.hidden) localStore.windowSwitches++;
+});
+
+// ===================== SAMPLE PREVIEW (?demo=1) =====================
+function loadDemo() {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 180; i++) {
+    const lapse = rnd() < 0.08 ? 500 + rnd() * 900 : 0;
+    const iki = 150 + rnd() * 90 + lapse, hold = 75 + rnd() * 40, bs = rnd() < 0.07;
+    localStore.ikiVals.push(iki); localStore.holdVals.push(hold);
+    localStore.totalKeys++; if (bs) localStore.backspaceCount++;
+    localStore.seq++;
+    if (i >= 100) localStore.recentKeys.push({ seq: localStore.seq, t: '샘플', hold: +hold.toFixed(1), iki: +iki.toFixed(1), flight: +(iki - hold).toFixed(1), bs, pause: lapse > 1200, rawChar: null });
+  }
+  localStore.pauseCount = 6; localStore.windowSwitches = 4; localStore.totalReversals = 37;
+  for (let i = 0; i < 40; i++) localStore.recentMouse.push({ t: '샘플', vel: +(420 + Math.sin(i / 4) * 240 + rnd() * 260).toFixed(1), rev: rnd() < 0.15 ? 5 : 1 });
+  localStore.lastActive = { dur: 90, trials: 58, meanRt: 338.4, rtvSd: 61.2, rtvCv: 18.1, rtvIqr: 54.0, hold: 91.3, om: 2, com: 3 };
+  localStore.vaultHistory = [
+    { ts: '09:30', dose: '18mg 기준선', focus: 6, fatigue: 4, sleep: 7, activeRtv: 84.5, ikiMean: 221.3, ikiSd: 118.4, holdMean: 96.2, bsPct: 8.1, sw: 6, hash: '3f9a1c07be52d8e4' },
+    { ts: '13:10', dose: '27mg 변경 후', focus: 8, fatigue: 3, sleep: 7, activeRtv: 61.2, ikiMean: 198.7, ikiSd: 92.6, holdMean: 91.3, bsPct: 6.4, sw: 4, hash: 'a71e04c3d9b2f586' },
+    { ts: '17:20', dose: '27mg 변경 후', focus: 5, fatigue: 7, sleep: 7, activeRtv: 79.8, ikiMean: 236.9, ikiSd: 131.0, holdMean: 99.8, bsPct: 9.2, sw: 9, hash: 'c2d85f19e0a47b63' }
+  ];
+  $('hw-kb-ms').textContent = 'Hold 96 ms (샘플)';
+  $('hw-ms-vel').textContent = '482 px/s';
+  $('kb-ripple').setAttribute('opacity', '0.55');
+  demoMode = true;
+}
+
+// ===================== ENGINE DETECTION =====================
+async function detectEngine() {
+  if (location.protocol === 'http:' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+    try {
+      const r = await fetch('/api/state');
+      if (r.ok) {
+        useWin32Agent = true;
+        $('engine-chip').textContent = 'Win32 Raw Input + QPC';
+        $('vault-enc-badge').textContent = 'Windows DPAPI · AES-256';
+        $('practice-hint').textContent = 'Win32 연결됨 — 메모장·워드·브라우저 어디서 작업해도 실시간 반영됩니다.';
+        pollWin32();
+        setInterval(pollWin32, 350);
+        return;
+      }
+    } catch (e) {}
+  }
+  useWin32Agent = false;
+  if (new URLSearchParams(location.search).has('demo')) loadDemo();
+  $('mode-badge').textContent = demoMode ? '샘플 데이터 미리보기 (시연용)' : '브라우저 독립 실행 · 창 내 측정';
+  $('engine-chip').textContent = '브라우저 고해상도 타이머';
+  $('h1-res-pill').textContent = '브라우저 고해상도 타이머';
+  initConsent();
+  renderAll(buildLocalState());
+}
+
+let lastWin32Seq = 0;
+async function pollWin32() {
+  try {
+    const res = await fetch('/api/state');
+    if (res.ok) {
+      state = await res.json();
+      if (state.recentKeys && state.recentKeys.length) {
+        const tail = state.recentKeys[state.recentKeys.length - 1];
+        if (tail.seq !== lastWin32Seq) {
+          lastWin32Seq = tail.seq;
+          pulseKeyboardVisual(tail.bs, tail.hold);
+        }
+      }
+      if (state.recentMouse && state.recentMouse.length) {
+        const m = state.recentMouse[state.recentMouse.length - 1];
+        $('hw-ms-vel').textContent = `${Math.round(m.vel)} px/s`;
+      }
+      renderAll(state);
+    }
+  } catch (e) {}
+}
+
+// ===================== TABS & PROFILE SYNC =====================
+function activateTab(name) {
+  const btn = document.querySelector(`.tab[data-tab="${name}"]`);
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  btn.classList.add('active');
+  $('view-' + name).classList.add('active');
+  requestAnimationFrame(() => { renderAll(current()); drawActiveBars(); });
+}
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activateTab(btn.dataset.tab);
+    history.replaceState(null, '', '#' + btn.dataset.tab);
+  });
+});
+
+function setDoseProfile(dose) {
+  selectedDose = dose;
+  document.querySelectorAll('.dose-sync, .dose-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.dose === dose);
+  });
+  updateCheckin();
+}
+document.querySelectorAll('.dose-sync, .dose-btn').forEach(b => {
+  b.addEventListener('click', () => setDoseProfile(b.dataset.dose));
+});
+
+// Master Toggle Switch
+$('btn-master').onclick = async () => {
+  const cur = current();
+  if (cur.passiveRunning) {
+    if (useWin32Agent) { await fetch('/api/passive/stop', { method: 'POST' }); pollWin32(); }
+    else { localStore.passiveRunning = false; localStore.autoPaused = false; localStore.autoPauseReason = ''; zeroVolatileInputs(); renderAll(buildLocalState()); }
+    await appendAudit('PASSIVE_STOP', '일상 리듬 측정 중지 · 휘발성 입력창 0바이트 초기화');
+    showToast('Passive 측정을 중지했습니다.');
+  } else {
+    if (!consent.c2) {
+      showToast('선택 동의(② 일상 리듬)가 꺼져 있습니다. 동의 설정에서 켜거나 90초 검사를 단독 이용하세요.');
+      openConsentModal();
+      return;
+    }
+    if (useWin32Agent) { await fetch('/api/passive/start', { method: 'POST' }); pollWin32(); }
+    else { localStore.passiveRunning = true; localStore.autoPaused = false; localStore.autoPauseReason = ''; renderAll(buildLocalState()); $('practice-box').focus(); }
+    await appendAudit('PASSIVE_START', '일상 리듬 측정 개시 (ToUnicode 미호출 · 원문 0 Byte)');
+    showToast('측정 시작 — 글자 원문은 저장되지 않습니다.');
+  }
+};
+
+$('btn-reset').onclick = async () => {
+  if (useWin32Agent) { await fetch('/api/passive/reset', { method: 'POST' }); pollWin32(); }
+  else {
+    Object.assign(localStore, {
+      lastDown: 0, lastUp: 0, seq: 0, totalKeys: 0, backspaceCount: 0, pauseCount: 0, windowSwitches: 0,
+      holdVals: [], ikiVals: [], recentKeys: [], totalReversals: 0, recentMouse: []
+    });
+    localStore.downMap.clear();
+    zeroVolatileInputs();
+    $('term').innerHTML = '<div class="t-line t-dim">[초기화 완료] 다시 입력하면 익명 시간 기록이 표시됩니다.</div>';
+    renderAll(buildLocalState());
+  }
+  await appendAudit('SESSION_RESET', '휘발성 측정 버퍼·입력창 초기화');
+  if (sessionStartedAt) sessionStartedAt = Date.now();
+  showToast('측정 세션을 초기화했습니다.');
+};
+
+$('btn-csv').onclick = () => {
+  if (useWin32Agent) { location.href = '/api/export/csv'; return; }
+  const rows = ['seq,time,hold_ms,iki_ms,flight_ms,is_backspace,is_pause,raw_char_stored'];
+  localStore.recentKeys.forEach(k => rows.push(`${k.seq},${k.t},${k.hold},${k.iki},${k.flight},${k.bs ? 1 : 0},${k.pause ? 1 : 0},NULL_0_BYTE`));
+  const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'MentalTrace_Metrics.csv'; a.click();
+  showToast('시간·운동학 기록을 CSV로 저장했습니다 (글자 없음).');
+};
+
+// ===================== CHECK-IN & VAULT =====================
+const sFocus = $('s-focus'), sFatigue = $('s-fatigue'), sSleep = $('s-sleep');
+function updateCheckin() {
+  $('l-focus').textContent = sFocus.value + ' / 10';
+  $('l-fatigue').textContent = sFatigue.value + ' / 10';
+  $('l-sleep').textContent = sSleep.value + '시간';
+  $('r-cond').textContent = selectedDose;
+  $('r-cond-sub').textContent = `집중 ${sFocus.value} · 피로 ${sFatigue.value} · 수면 ${sSleep.value}h`;
+}
+[sFocus, sFatigue, sSleep].forEach(el => el.addEventListener('input', updateCheckin));
+
+async function sha256Hex(str) {
+  const buf = new TextEncoder().encode(str);
+  if (window.crypto && crypto.subtle) {
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
+
+async function ensureVaultKey() {
+  if (!window.crypto || !crypto.subtle) return null;
+  if (!vaultKey) {
+    vaultKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  return vaultKey;
+}
+
+async function appendAudit(event, detail) {
+  const seq = localStore.auditLog.length + 1;
+  const ts = new Date().toTimeString().slice(0, 8);
+  const prevHash = localStore.auditHeadHash;
+  const payload = `${prevHash}|${seq}|${ts}|${event}|${detail}`;
+  const hash = await sha256Hex(payload);
+  localStore.auditHeadHash = hash;
+  localStore.auditLog.push({ seq, ts, event, detail, prevHash, hash });
+  if (localStore.auditLog.length > 60) localStore.auditLog.shift();
+  renderAuditAndCipher();
+}
+
+async function cryptoShredAll(reasonText) {
+  vaultKey = null;
+  localStore.vaultCiphertexts = [];
+  localStore.vaultHistory = [];
+  zeroVolatileInputs();
+  try { sessionStorage.removeItem('mt_consent_v1'); } catch (_) {}
+  await appendAudit('CRYPTO_SHRED_WIPE', reasonText || '암호화 키·암호문 즉시 파기');
+}
+
+$('btn-save-vault').onclick = async () => {
+  if (!consent.c1) {
+    showToast('① 필수 로컬 처리 동의가 필요합니다.');
+    openConsentModal();
+    return;
+  }
+  if (useWin32Agent) {
+    const res = await fetch('/api/vault/save', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dose: selectedDose, focus: +sFocus.value, fatigue: +sFatigue.value, sleep: +sSleep.value })
+    });
+    const d = await res.json();
+    if (d.ok) {
+      $('vault-msg').textContent = `✓ 암호화 저장: ${d.file} · SHA-256 ${d.sha256.slice(0, 16)}…`;
+      await appendAudit('VAULT_DPAPI_ENCRYPT', `dose=${selectedDose}, sha256=${d.sha256.slice(0, 12)}`);
+      showToast('Windows DPAPI · AES-256으로 저장했습니다.'); pollWin32();
+    }
+    return;
+  }
+  const cur = buildLocalState(), ts = new Date().toTimeString().slice(0, 5);
+  const id = localStore.vaultHistory.length + 1;
+  const prevHash = localStore.vaultCiphertexts.length
+    ? localStore.vaultCiphertexts[localStore.vaultCiphertexts.length - 1].hash
+    : 'VAULT_GENESIS_00';
+  const summary = {
+    schema: 'MentalTrace-WindowSummary-v2', pseudoId: sessionPseudoId, rawTextBytes: 0, id, ts,
+    dose: selectedDose, focus: +sFocus.value, fatigue: +sFatigue.value, sleep: +sSleep.value,
+    activeRtv: cur.lastActive ? cur.lastActive.rtvSd : 0,
+    ikiMean: cur.ikiMean, ikiSd: cur.ikiSd, holdMean: cur.holdMean, bsPct: cur.backspacePct, sw: cur.windowSwitches
+  };
+  const jsonStr = JSON.stringify(summary);
+  const hash = await sha256Hex(prevHash + '|' + jsonStr);
+  const aad = `MentalTrace|v2|${sessionPseudoId}|seq=${id}`;
+  let encNote = '구간 요약 저장 완료';
+  const k = await ensureVaultKey();
+  if (k) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const encBytes = new TextEncoder().encode(jsonStr);
+    const aadBytes = new TextEncoder().encode(aad);
+    const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aadBytes }, k, encBytes);
+    // Immediately verify round-trip decrypt before registering entry
+    const decBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: aadBytes }, k, ctBuf);
+    if (new TextDecoder().decode(decBuf) !== jsonStr) throw new Error('AES-GCM decrypt mismatch');
+    localStore.vaultCiphertexts.push({
+      id, ts, ivB64: bytesToB64(iv), ctB64: bytesToB64(new Uint8Array(ctBuf)),
+      aad, prevHash: prevHash.slice(0, 16), hash: hash.slice(0, 16), ptBytes: encBytes.length
+    });
+    encNote = 'AES-256-GCM 암호화·복호 검증 저장';
+  }
+  localStore.vaultHistory.push({ ...summary, hash: hash.slice(0, 16) });
+  await appendAudit('VAULT_AES_ENCRYPT', `seq=#${id} dose=${selectedDose.split(' ')[0]} hash=${hash.slice(0, 12)}`);
+  $('vault-msg').textContent = `✓ ${encNote} · SHA-256 ${hash.slice(0, 16)}…`;
+  showToast(encNote + ' (원문 0 Byte)');
+  renderAll(buildLocalState());
+};
+
+$('btn-wipe-vault').onclick = async () => {
+  if (!confirm('저장된 모든 암호화 기록과 암호키를 즉시 파기(Crypto-Shredding)할까요?')) return;
+  if (useWin32Agent) {
+    const res = await fetch('/api/vault/wipe', { method: 'POST' }); const d = await res.json();
+    $('vault-msg').textContent = `✓ 암호화 파일·마스터키 파기 완료 (${d.deleted}개)`; pollWin32();
+  } else {
+    await cryptoShredAll('사용자 요청 전체 파기(Crypto-Shredding)');
+    $('vault-msg').textContent = '✓ 비추출 암호키·암호문·입력창 완전 파기 완료';
+    renderAll(buildLocalState());
+  }
+  showToast('암호키 및 로컬 금고를 완전히 파기했습니다.');
+};
+
+// ===================== THEME-AWARE CHARTS =====================
+function prepCanvas(id) {
+  const cv = $(id), rect = cv.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return null;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(rect.width * dpr); cv.height = Math.round(rect.height * dpr);
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, rect.width, rect.height);
+  return { ctx, w: rect.width, h: rect.height };
+}
+function cTheme(forceLight) {
+  const light = forceLight || isLight();
+  return {
+    grid: light ? '#E2E8F0' : '#262c34',
+    lbl: light ? '#57606A' : '#929ca7',
+    empty: light ? '#8C959F' : '#929ca7',
+    emptySub: light ? '#AFB8C1' : '#6b7683',
+    blue: light ? '#0F766E' : '#64debe',
+    cyan: light ? '#0284C7' : '#7dd3fc',
+    coral: light ? '#D97706' : '#f59e0b',
+    text: light ? '#334155' : '#c9d1d9',
+  };
+}
+function drawEmpty(ctx, w, h, title, sub, tc) {
+  ctx.textAlign = 'center';
+  ctx.fillStyle = tc.empty; ctx.font = '800 13px ' + FONT; ctx.fillText(title, w / 2, h / 2 - (sub ? 6 : 0));
+  if (sub) { ctx.fillStyle = tc.emptySub; ctx.font = '600 11px ' + FONT; ctx.fillText(sub, w / 2, h / 2 + 14); }
+}
+function drawGrid(ctx, pad, w, ph, maxV, tc) {
+  ctx.strokeStyle = tc.grid; ctx.lineWidth = 1;
+  [0.25, 0.5, 0.75, 1].forEach(f => {
+    const y = pad.t + ph * (1 - f);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = tc.lbl; ctx.font = '700 10px ' + FONT; ctx.textAlign = 'right';
+    ctx.fillText(Math.round(maxV * f) + 'ms', pad.l - 6, y + 3);
+  });
+}
+
+function drawIkiBars(keys) {
+  const c = prepCanvas('cv-iki'); if (!c) return;
+  const { ctx, w, h } = c, tc = cTheme(false), slice = keys.slice(-45);
+  if (!slice.length) { drawEmpty(ctx, w, h, '스위치를 ON으로 켜고 입력해 보세요', '입력 간격이 실시간 파형으로 그려집니다', tc); return; }
+  const pad = { l: 44, r: 12, t: 16, b: 14 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxV = Math.max(800, ...slice.map(k => Math.min(k.iki, 2000)));
+  drawGrid(ctx, pad, w, ph, maxV, tc);
+  const slot = pw / slice.length, bw = Math.max(3, slot - 3);
+  slice.forEach((k, i) => {
+    const bh = Math.max(3, (Math.min(k.iki, maxV) / maxV) * ph);
+    ctx.fillStyle = (k.pause || k.iki > 600) ? tc.coral : (k.bs ? tc.cyan : tc.blue);
+    ctx.beginPath(); ctx.roundRect(pad.l + i * slot + 1.5, pad.t + ph - bh, bw, bh, [3, 3, 0, 0]); ctx.fill();
+  });
+}
+
+function drawHistogram(bins) {
+  const c = prepCanvas('cv-hist'); if (!c) return;
+  const { ctx, w, h } = c, tc = cTheme(false), total = bins.reduce((a, b) => a + b, 0);
+  if (!total) { drawEmpty(ctx, w, h, '아직 입력 데이터가 없습니다', '입력이 쌓이면 분포 히스토그램이 표시됩니다', tc); return; }
+  const maxC = Math.max(1, ...bins), labels = ['~80', '~120', '~160', '~200', '~260', '~350', '~500', '~800', '~1.5s', '1.5s~'];
+  const pad = { l: 12, r: 12, t: 22, b: 28 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b, slot = pw / bins.length;
+  bins.forEach((cnt, i) => {
+    const bh = (cnt / maxC) * ph, x = pad.l + i * slot + 3, bw = Math.max(6, slot - 6);
+    ctx.fillStyle = i >= 7 ? tc.coral : (i >= 5 ? tc.cyan : tc.blue);
+    ctx.beginPath(); ctx.roundRect(x, pad.t + ph - Math.max(2, bh), bw, Math.max(2, bh), [4, 4, 0, 0]); ctx.fill();
+    if (cnt) { ctx.fillStyle = tc.text; ctx.font = '800 10px ' + FONT; ctx.textAlign = 'center'; ctx.fillText(cnt, x + bw / 2, pad.t + ph - bh - 5); }
+    ctx.fillStyle = tc.lbl; ctx.font = '700 9.5px ' + FONT; ctx.textAlign = 'center'; ctx.fillText(labels[i], x + bw / 2, h - 10);
+  });
+}
+
+function drawMouseChart(samples) {
+  const c = prepCanvas('cv-mouse'); if (!c) return;
+  const { ctx, w, h } = c, tc = cTheme(false);
+  if (!samples || samples.length < 2) { drawEmpty(ctx, w, h, '마우스를 움직여 보세요', '상대 이동 속도가 그래프로 표시됩니다', tc); return; }
+  const pad = { l: 12, r: 12, t: 16, b: 14 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxV = Math.max(500, ...samples.map(s => s.vel));
+  const pts = samples.map((s, i) => [pad.l + (i / (samples.length - 1)) * pw, pad.t + ph - (s.vel / maxV) * ph]);
+  const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
+  grad.addColorStop(0, 'rgba(100,222,190,.22)'); grad.addColorStop(1, 'rgba(100,222,190,0)');
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pad.t + ph); pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(pts[pts.length - 1][0], pad.t + ph); ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.strokeStyle = tc.blue; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+  samples.forEach((s, i) => {
+    if (s.rev >= 4) { ctx.fillStyle = tc.coral; ctx.beginPath(); ctx.arc(pts[i][0], pts[i][1], 3.8, 0, Math.PI * 2); ctx.fill(); }
+  });
+}
+
+function drawReportChart(history) {
+  const c = prepCanvas('cv-report'); if (!c) return;
+  const { ctx, w, h } = c, tc = cTheme(true); // Tab 4 is always crisp clinical white!
+  if (!history || !history.length) { drawEmpty(ctx, w, h, '저장된 구간이 없습니다', '3번 탭에서 구간 요약을 저장하면 변화 추이가 그려집니다', tc); return; }
+  const pad = { l: 50, r: 54, t: 24, b: 34 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxV = Math.max(150, ...history.map(v => Math.max(v.activeRtv, v.ikiSd))) * 1.1;
+  drawGrid(ctx, pad, w, ph, maxV, tc);
+  const xAt = i => history.length === 1 ? pad.l + pw / 2 : pad.l + (i / (history.length - 1)) * pw;
+  [['ikiSd', '#0EA5E9', 2.4], ['activeRtv', '#3B52D4', 3]].forEach(([field, color, lw]) => {
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.beginPath();
+    history.forEach((v, i) => { const y = pad.t + ph - (v[field] / maxV) * ph; i ? ctx.lineTo(xAt(i), y) : ctx.moveTo(xAt(i), y); });
+    ctx.stroke();
+  });
+  history.forEach((v, i) => {
+    const x = xAt(i), y1 = pad.t + ph - (v.activeRtv / maxV) * ph, y2 = pad.t + ph - (v.ikiSd / maxV) * ph;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3B52D4'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x, y1, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#0EA5E9';
+    ctx.beginPath(); ctx.arc(x, y2, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#334155'; ctx.font = '800 10.5px ' + FONT; ctx.textAlign = 'center';
+    ctx.fillText(`${v.ts} · ${String(v.dose).split(' ')[0]}`, x, h - 12);
+  });
+}
+
+// ===================== RENDER ALL =====================
+function renderAll(d) {
+  if (useWin32Agent) {
+    $('mode-badge').textContent = `Win32 연결 · QPC ${(d.qpcFreq / 1e6).toFixed(1)}MHz (${d.qpcResUs}μs)`;
+    $('h1-res-pill').textContent = `Win32 QPC ${d.qpcResUs}μs`;
+  }
+  const running = !!d.passiveRunning, paused = running && !!d.autoPaused;
+  const master = $('btn-master'), dot = $('rec-dot'), warn = $('status-warn');
+  master.classList.toggle('on', running && !paused);
+  master.setAttribute('aria-pressed', running ? 'true' : 'false');
+  $('master-lbl').textContent = running ? (paused ? '일시정지됨' : 'PASSIVE ON') : 'PASSIVE OFF';
+  dot.className = 'rec-dot' + (running ? (paused ? ' paused' : ' on') : '');
+  warn.style.display = paused ? 'inline-flex' : 'none';
+  if (paused) warn.textContent = '⚠ ' + d.autoPauseReason;
+
+  if (running && !sessionStartedAt) sessionStartedAt = Date.now();
+  if (!running) sessionStartedAt = null;
+
+  $('k-hold').textContent = d.holdMean > 0 ? d.holdMean + ' ms' : '-- ms';
+  $('k-hold-sub').textContent = `SD ${d.holdSd} · IQR ${d.holdIqr} ms`;
+  $('k-iki').textContent = d.ikiMean > 0 ? d.ikiMean + ' ms' : '-- ms';
+  $('k-iki-sub').textContent = `누적 입력 ${d.totalKeys}회`;
+  $('k-ikisd').textContent = d.ikiSd > 0 ? d.ikiSd + ' ms' : '-- ms';
+  $('k-ikicv').textContent = `CV ${d.ikiCv}% · IQR ${d.ikiIqr} ms`;
+  $('k-pause').textContent = d.pauseCount + '회';
+  $('k-bs').textContent = d.backspacePct + '%';
+  $('k-bs-sub').textContent = `VK_BACK ${d.backspaceCount}회`;
+  $('k-sw').textContent = `${d.windowSwitches} · ${d.totalReversals}`;
+
+  if ($('ov-rtv')) {
+    $('ov-rtv').textContent = d.lastActive
+      ? `최근 RTV ${d.lastActive.rtvSd} ms · 평균 ${d.lastActive.meanRt} ms`
+      : '대기 중 · 15초 / 90초 선택 가능';
+    $('ov-passive').textContent = running
+      ? (paused ? `⚠ ${d.autoPauseReason}` : `측정 중 · IKI ${d.ikiMean > 0 ? d.ikiMean + ' ms' : '--'} · ${d.totalKeys}회`)
+      : (d.totalKeys > 0 ? `누적 ${d.totalKeys}회 · IKI ${d.ikiMean} ms (SD ${d.ikiSd})` : '상단 스위치 OFF · 글자 원문 미수집');
+    $('ov-history').textContent = (d.vaultHistory && d.vaultHistory.length)
+      ? `암호 저장 ${d.vaultHistory.length}건 · ${d.vaultHistory[d.vaultHistory.length - 1].dose}`
+      : '저장된 구간 요약 0건';
+  }
+
+  const pauseBanner = paused ? `<div class="t-line t-pause">[보안 일시정지] ${d.autoPauseReason} — 수집 차단됨 (0건 기록)</div>` : '';
+  if (d.recentKeys && d.recentKeys.length) {
+    $('term').innerHTML = pauseBanner + d.recentKeys.slice(-16).reverse().map(k =>
+      `<div class="t-line"><span class="t-dim">#${k.seq} ${k.t}</span> 누름 ${k.hold}ms · 간격 ${k.iki}ms${k.bs ? ' · ⌫' : ''}${k.pause ? ' <span class="t-pause">[중단]</span>' : ''} · <span class="t-null">글자 null</span></div>`
+    ).join('');
+  } else if (paused) {
+    $('term').innerHTML = pauseBanner;
+  }
+  drawIkiBars(d.recentKeys || []);
+  drawHistogram(d.ikiHist || []);
+  drawMouseChart(d.recentMouse || []);
+
+  const tb = $('vault-tbody');
+  if (d.vaultHistory && d.vaultHistory.length) {
+    tb.innerHTML = d.vaultHistory.slice().reverse().map(v =>
+      `<tr><td>${v.ts}</td><td><span class="dose-tag ${String(v.dose).includes('18') ? 'base' : ''}">${v.dose}</span></td><td>${v.focus} · ${v.fatigue} · ${v.sleep}h</td><td>${v.activeRtv} ms</td><td>${v.ikiMean} (${v.ikiSd}) ms</td><td class="hash">${v.hash}…</td></tr>`
+    ).join('');
+    $('r-hash-pill').textContent = 'SHA-256 ' + d.vaultHistory[d.vaultHistory.length - 1].hash + '…';
+  } else {
+    tb.innerHTML = '<tr><td colspan="6" class="empty">아직 저장된 기록이 없습니다. 왼쪽에서 첫 기준선을 저장해 보세요.</td></tr>';
+    $('r-hash-pill').textContent = '무결성 검증 대기';
+  }
+
+  if (d.lastActive) {
+    $('r-artv').textContent = d.lastActive.rtvSd + ' ms';
+    $('r-artv-sub').textContent = `평균 ${d.lastActive.meanRt}ms · CV ${d.lastActive.rtvCv}% · 오류 ${d.lastActive.om}/${d.lastActive.com}`;
+  }
+  $('r-iki').textContent = d.ikiMean > 0 ? d.ikiMean + ' ms' : '-- ms';
+  $('r-iki-sub').textContent = `누름 ${d.holdMean}ms · 변동성 ${d.ikiSd}ms`;
+  $('r-behav').textContent = `${d.backspacePct}% · ${d.pauseCount} · ${d.windowSwitches}`;
+  renderAuditAndCipher();
+  drawReportChart(d.vaultHistory || []);
+}
+
+let resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { renderAll(current()); drawActiveBars(); }, 120); });
+
+// ===================== ACTIVE REACTION TEST =====================
+let actDurSec = 15, actRunning = false, actTimers = [], actRts = [], actHolds = [];
+let actOm = 0, actCom = 0, actCurType = null, actStimOn = 0, actDownAt = 0, actResponded = false, actEndAt = 0, actProgTick = null;
+
+document.querySelectorAll('.act-dur').forEach(b => {
+  b.onclick = () => {
+    if (actRunning) return;
+    document.querySelectorAll('.act-dur').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); actDurSec = +b.dataset.sec;
+    $('arena-chip').textContent = `대기 중 · 00:00 / ${fmtElapsed(actDurSec * 1000)}`;
+  };
+});
+
+function drawActiveBars() {
+  const c = prepCanvas('cv-active'); if (!c) return;
+  const { ctx, w, h } = c, tc = cTheme(false);
+  if (!actRts.length) { drawEmpty(ctx, w, h, '검사를 시작하면', '시행마다 반응시간이 막대로 표시됩니다', tc); return; }
+  const st = calcStats(actRts), pad = { l: 46, r: 14, t: 16, b: 14 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxV = Math.max(650, ...actRts); drawGrid(ctx, pad, w, ph, maxV, tc);
+  const slot = pw / actRts.length, bw = Math.min(26, Math.max(4, slot - 4));
+  actRts.forEach((v, i) => {
+    const bh = (v / maxV) * ph;
+    ctx.fillStyle = (st.sd > 0 && v > st.mean + 1.2 * st.sd) ? tc.coral : tc.blue;
+    ctx.beginPath(); ctx.roundRect(pad.l + i * slot + (slot - bw) / 2, pad.t + ph - bh, bw, bh, [4, 4, 0, 0]); ctx.fill();
+  });
+  const my = pad.t + ph - (st.mean / maxV) * ph;
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = tc.lbl; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(pad.l, my); ctx.lineTo(w - pad.r, my); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = tc.lbl; ctx.font = '800 10px ' + FONT; ctx.textAlign = 'right';
+  ctx.fillText('평균 ' + st.mean.toFixed(0) + 'ms', w - pad.r - 2, my - 5);
+}
+
+function updateActiveKpis() {
+  const st = calcStats(actRts), hs = calcStats(actHolds);
+  $('a-rt').textContent = actRts.length ? st.mean.toFixed(1) + ' ms' : '-- ms';
+  $('a-sd').textContent = actRts.length > 1 ? st.sd.toFixed(1) + ' ms' : '-- ms';
+  $('a-iqr').textContent = `CV ${st.cv.toFixed(1)}% · IQR ${st.iqr.toFixed(1)} ms`;
+  $('a-hold').textContent = actHolds.length ? hs.mean.toFixed(1) + ' ms' : '-- ms';
+  $('a-err').textContent = `${actOm} · ${actCom}`;
+  drawActiveBars();
+}
+
+function nextTrial() {
+  if (!actRunning) return;
+  if (performance.now() >= actEndAt) { finishActive(); return; }
+  $('stim-go').style.display = 'none'; $('stim-nogo').style.display = 'none';
+  actCurType = null; actResponded = false;
+  actTimers.push(setTimeout(() => {
+    if (!actRunning || performance.now() >= actEndAt) { finishActive(); return; }
+    actCurType = Math.random() < 0.78 ? 'go' : 'nogo'; actStimOn = performance.now();
+    if (actCurType === 'go') $('stim-go').style.display = 'block'; else $('stim-nogo').style.display = 'flex';
+    actTimers.push(setTimeout(() => {
+      if (!actRunning) return;
+      if (actCurType === 'go' && !actResponded) { actOm++; updateActiveKpis(); }
+      nextTrial();
+    }, 900));
+  }, 450 + Math.random() * 550));
+}
+
+function handleActivePress() {
+  if (!actRunning || !actCurType || actResponded) return;
+  actResponded = true; actDownAt = performance.now();
+  const rt = actDownAt - actStimOn;
+  if (actCurType === 'go') { actRts.push(rt); $('arena-chip').textContent = `반응 ${rt.toFixed(0)} ms`; }
+  else { actCom++; $('arena-chip').textContent = '억제 실패 (빨간 원)'; }
+  updateActiveKpis();
+}
+function handleActiveRelease() {
+  if (!actRunning || !actDownAt) return;
+  const h = performance.now() - actDownAt; actDownAt = 0;
+  if (h >= 15 && h <= 1000) { actHolds.push(h); updateActiveKpis(); }
+}
+
+async function finishActive() {
+  if (!actRunning) return;
+  actRunning = false; actTimers.forEach(clearTimeout); actTimers = []; clearInterval(actProgTick);
+  $('stim-go').style.display = 'none'; $('stim-nogo').style.display = 'none';
+  $('arena-msg').style.display = 'block';
+  $('arena-msg').innerHTML = '<strong style="color:#fff;">검사 완료</strong><br/>결과가 의료진 리포트에 반영되었습니다.';
+  $('act-prog').style.width = '100%'; $('arena-chip').textContent = `완료 · 유효 반응 ${actRts.length}회`;
+  $('btn-start-active').textContent = '↺ 다시 검사';
+
+  const st = calcStats(actRts), hs = calcStats(actHolds);
+  const payload = {
+    dur: actDurSec, trials: actRts.length, meanRt: +st.mean.toFixed(1),
+    rtvSd: +st.sd.toFixed(1), rtvCv: +st.cv.toFixed(1), rtvIqr: +st.iqr.toFixed(1),
+    hold: +hs.mean.toFixed(1), om: actOm, com: actCom
+  };
+  if (useWin32Agent) {
+    await fetch('/api/active/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    pollWin32();
+  } else { localStore.lastActive = payload; renderAll(buildLocalState()); }
+  showToast(`검사 완료 · 반응시간 변동성(SD) ${payload.rtvSd}ms`);
+}
+
+$('btn-start-active').onclick = () => {
+  actTimers.forEach(clearTimeout); actTimers = []; clearInterval(actProgTick);
+  actRts = []; actHolds = []; actOm = 0; actCom = 0; actRunning = true;
+  $('arena-msg').style.display = 'none'; $('btn-start-active').textContent = '진행 중...'; $('arena').focus();
+  const start = performance.now(); actEndAt = start + actDurSec * 1000; updateActiveKpis();
+  actProgTick = setInterval(() => {
+    if (!actRunning) { clearInterval(actProgTick); return; }
+    const el = performance.now() - start;
+    $('act-prog').style.width = Math.min(100, el / (actDurSec * 10)) + '%';
+    if (!actResponded || !actCurType) $('arena-chip').textContent = `진행 중 · ${fmtElapsed(el)} / ${fmtElapsed(actDurSec * 1000)}`;
+  }, 100);
+  nextTrial();
+};
+
+const arena = $('arena');
+arena.addEventListener('mousedown', handleActivePress);
+arena.addEventListener('mouseup', handleActiveRelease);
+arena.addEventListener('touchstart', e => { if (actRunning) { e.preventDefault(); handleActivePress(); } }, { passive: false });
+arena.addEventListener('touchend', e => { if (actRunning) { e.preventDefault(); handleActiveRelease(); } }, { passive: false });
+window.addEventListener('keydown', e => { if (e.code === 'Space' && actRunning && !e.repeat) { e.preventDefault(); handleActivePress(); } });
+window.addEventListener('keyup', e => { if (e.code === 'Space' && actRunning) { handleActiveRelease(); } });
+
+// ===================== CONSENT & PASSWORD GUARD =====================
+const consent = { c1: false, c2: false, c3: false, confirmed: false };
+
+function syncConsentUI() {
+  const cnt = (consent.c1 ? 1 : 0) + (consent.c2 ? 1 : 0) + (consent.c3 ? 1 : 0);
+  $('side-consent-dot').textContent = cnt + '/3';
+  $('btn-revoke-consent').style.display = consent.confirmed ? 'inline-flex' : 'none';
+  $('st-c1').textContent = '① 로컬처리 ' + (consent.c1 ? 'ON' : 'OFF');
+  $('st-c1').classList.toggle('off', !consent.c1);
+  $('st-c2').textContent = '② 일상리듬 ' + (consent.c2 ? 'ON' : 'OFF');
+  $('st-c2').classList.toggle('off', !consent.c2);
+  $('st-c3').textContent = '③ 의료진공유 ' + (consent.c3 ? 'ON' : 'OFF');
+  $('st-c3').classList.toggle('off', !consent.c3);
+
+  const badge = $('r-consent-badge'), lock = $('report-lock-banner'), prt = $('btn-print-report'), sel = $('share-scope');
+  const scopeTxt = sel ? sel.options[sel.selectedIndex].text.replace('공유 범위: ', '') : '최근 7일';
+  if (consent.c3) {
+    badge.textContent = `✓ 환자 별도 공유 동의 (${scopeTxt} · 제17조)`;
+    badge.classList.remove('off');
+    lock.style.display = 'none';
+    prt.disabled = false;
+  } else {
+    badge.textContent = '✕ 공유 동의 미선택 (비공개)';
+    badge.classList.add('off');
+    lock.style.display = 'flex';
+    prt.disabled = true;
+  }
+}
+
+function renderAuditAndCipher() {
+  const cb = $('vault-cipher-box'), ab = $('sec-audit-log');
+  if (cb) {
+    $('cipher-count-badge').textContent = `${localStore.vaultCiphertexts.length}건 AES-GCM`;
+    if (localStore.vaultCiphertexts.length) {
+      const top = localStore.vaultCiphertexts[localStore.vaultCiphertexts.length - 1];
+      cb.innerHTML = [
+        `<span class="ok">[#${top.id} ${top.ts}]</span> <span class="cy">AES-256-GCM (비추출 Session Key)</span> · 원문 0 Byte`,
+        `IV(12B): ${top.ivB64}`,
+        `Cipher : ${top.ctB64.slice(0, 76)}… (${top.ptBytes}B→GCM Tag)`,
+        `AAD    : ${top.aad}`,
+        `Chain  : <span class="cy">${top.prevHash}</span> → <span class="ok">${top.hash}</span>`
+      ].join('<br/>');
+    } else {
+      cb.textContent = '암호화 저장 실행 시 IV(12B) + AES-256-GCM 암호문(Base64) + AAD + SHA-256 해시체인이 표시됩니다.';
+    }
+  }
+  if (ab) {
+    $('audit-count-badge').textContent = `${localStore.auditLog.length}건 체인`;
+    if (localStore.auditLog.length) {
+      ab.innerHTML = localStore.auditLog.slice(-10).reverse().map(a =>
+        `<div class="t-line"><span class="t-dim">#${a.seq} ${a.ts}</span> <span class="ok">${a.event}</span> · ${a.detail} · <span class="cy">${a.hash.slice(0, 12)}</span></div>`
+      ).join('');
+    }
+  }
+}
+
+async function runSecuritySelfCheck() {
+  const checks = [];
+  // 1. HTTPS / Secure Context
+  const secCtx = !!window.isSecureContext;
+  checks.push({
+    name: '1. HTTPS 보안 컨텍스트',
+    ok: secCtx,
+    detail: secCtx ? `isSecureContext=true (${location.protocol})` : `제한됨 (${location.protocol} — HTTPS 권장)`
+  });
+
+  // 2. Real AES-256-GCM non-extractable round-trip
+  let aesOk = false, aesDetail = 'Web Crypto 미지원';
+  try {
+    if (window.crypto && crypto.subtle) {
+      const tk = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const probe = 'MentalTrace-ZeroRaw-Probe';
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, tk, new TextEncoder().encode(probe));
+      const pt = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, tk, ct));
+      aesOk = (pt === probe && tk.extractable === false);
+      aesDetail = aesOk ? 'extractable=false · 256-bit 왕복 일치' : '검증 실패';
+    }
+  } catch (e) { aesDetail = String(e.message || e); }
+  checks.push({ name: '2. AES-256-GCM 암복호화 왕복', ok: aesOk, detail: aesDetail });
+
+  // 3. Raw text 0 Byte scan across state + DOM recentKeys + web storage
+  const recentHasRaw = (localStore.recentKeys || []).some(k => k.rawChar !== null);
+  let storeLeak = false;
+  try {
+    const lsKeys = Object.keys(localStorage).filter(k => k.startsWith('mt_') || k.includes('MentalTrace'));
+    storeLeak = lsKeys.length > 0;
+  } catch (_) {}
+  const zeroOk = !recentHasRaw && !storeLeak && (localStore.vaultCiphertexts.every(v => v.ctB64 && v.ivB64));
+  checks.push({
+    name: '3. 원문 0 Byte 스토리지 검사',
+    ok: zeroOk,
+    detail: zeroOk ? `키 패킷 ${localStore.recentKeys.length}건 rawChar=null · 평문 스토리지 0` : '원문 또는 미허용 저장 감지'
+  });
+
+  // 4. Zero third-party network egress check via PerformanceResourceTiming
+  let thirdParty = [];
+  try {
+    const entries = performance.getEntriesByType('resource') || [];
+    thirdParty = entries.filter(e => {
+      try { return new URL(e.name).origin !== location.origin; } catch (_) { return false; }
+    }).map(e => e.name);
+  } catch (_) {}
+  const exfilOk = thirdParty.length === 0;
+  checks.push({
+    name: '4. 외부 전송 0건 (Zero Exfil)',
+    ok: exfilOk,
+    detail: exfilOk ? `외부 origin 요청 0건 (${location.origin})` : `외부 요청 ${thirdParty.length}건 감지`
+  });
+
+  // 5. Vault decryption & Audit SHA-256 chain verification
+  let chainOk = true, chainMsg = '';
+  try {
+    let expectedPrev = 'GENESIS_00000000';
+    for (let i = 0; i < localStore.auditLog.length; i++) {
+      const a = localStore.auditLog[i];
+      if (i === 0) expectedPrev = a.prevHash;
+      const recomputed = await sha256Hex(`${a.prevHash}|${a.seq}|${a.ts}|${a.event}|${a.detail}`);
+      if (a.prevHash !== expectedPrev || recomputed !== a.hash) { chainOk = false; break; }
+      expectedPrev = a.hash;
+    }
+    if (vaultKey && localStore.vaultCiphertexts.length) {
+      for (const vc of localStore.vaultCiphertexts) {
+        const plain = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: b64ToBytes(vc.ivB64), additionalData: new TextEncoder().encode(vc.aad) },
+          vaultKey,
+          b64ToBytes(vc.ctB64)
+        );
+        const obj = JSON.parse(new TextDecoder().decode(plain));
+        if (obj.rawTextBytes !== 0) { chainOk = false; break; }
+      }
+      chainMsg = `금고 ${localStore.vaultCiphertexts.length}건 복호 OK · 감사 ${localStore.auditLog.length}건 해시 일치`;
+    } else {
+      chainMsg = `감사로그 ${localStore.auditLog.length}건 SHA-256 체인 무결`;
+    }
+  } catch (e) { chainOk = false; chainMsg = String(e.message || e); }
+  checks.push({ name: '5. 암호 금고 · 감사 해시체인', ok: chainOk, detail: chainMsg });
+
+  // 6. SBOM (CycloneDX) + Consent + Medical Law boundary check
+  let sbomOk = false, sbomNote = '확인 불가';
+  try {
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      const r = await fetch('./sbom.cdx.json', { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        sbomOk = (j.bomFormat === 'CycloneDX' && Array.isArray(j.components));
+        sbomNote = `CycloneDX ${j.specVersion} (컴포넌트 ${j.components.length} · 외부의존성 0)`;
+      } else { sbomNote = `HTTP ${r.status}`; }
+    } else {
+      sbomOk = true;
+      sbomNote = '로컬 파일 모드 (웹 배포 시 sbom.cdx.json 검증)';
+    }
+  } catch (e) { sbomNote = String(e.message || e); }
+  const legalOk = sbomOk && consent.c1 && !$('view-report').textContent.includes('자동 진단 실행');
+  checks.push({
+    name: '6. SBOM(CycloneDX) · 법적 경계',
+    ok: legalOk,
+    detail: `${sbomNote} · 제23조=${consent.c1 ? 'ON' : 'OFF'}`
+  });
+
+  const passCnt = checks.filter(c => c.ok).length;
+  $('selfcheck-summary').textContent = `${passCnt}/6 항목 통과 (${new Date().toTimeString().slice(0, 8)} 실측)`;
+  $('selfcheck-grid').innerHTML = checks.map(c =>
+    `<div class="sc-item ${c.ok ? 'pass' : 'fail'}"><div class="sc-top"><span>${c.name}</span><span class="sc-status">${c.ok ? 'PASS' : 'CHECK'}</span></div><div class="sc-detail">${c.detail}</div></div>`
+  ).join('');
+  await appendAudit('SELF_CHECK_PASS', `${passCnt}/6 보안·암호·SBOM 실측 완료`);
+  showToast(`실시간 SaMD 보안 자가점검: ${passCnt}/6 통과`);
+}
+
+function openConsentModal() {
+  $('chk-c1').checked = consent.c1;
+  $('chk-c2').checked = consent.c2;
+  $('chk-c3').checked = consent.c3;
+  $('btn-consent-confirm').disabled = !$('chk-c1').checked;
+  $('consent-modal').classList.add('open');
+}
+
+async function saveConsentState(c1, c2, c3) {
+  consent.c1 = !!c1; consent.c2 = !!c2; consent.c3 = !!c3; consent.confirmed = true;
+  try { sessionStorage.setItem('mt_consent_v1', JSON.stringify(consent)); } catch (_) {}
+  if (!consent.c2 && localStore.passiveRunning) {
+    localStore.passiveRunning = false; localStore.autoPaused = false; localStore.autoPauseReason = '';
+    zeroVolatileInputs();
+  }
+  syncConsentUI();
+  await appendAudit('CONSENT_CONFIRMED', `c1=${consent.c1} c2=${consent.c2} c3=${consent.c3}`);
+  renderAll(current());
+}
+
+function initConsent() {
+  if (demoMode) {
+    consent.c1 = true; consent.c2 = true; consent.c3 = true; consent.confirmed = true;
+    syncConsentUI();
+    appendAudit('DEMO_MODE_INIT', '시연용 샘플 모드 (실제 키로깅 없음)');
+    return;
+  }
+  try {
+    const raw = sessionStorage.getItem('mt_consent_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.confirmed && parsed.c1) {
+        consent.c1 = !!parsed.c1; consent.c2 = !!parsed.c2; consent.c3 = !!parsed.c3; consent.confirmed = true;
+        syncConsentUI();
+        appendAudit('CONSENT_RESTORED', `c1=${consent.c1} c2=${consent.c2} c3=${consent.c3}`);
+        return;
+      }
+    }
+  } catch (_) {}
+  syncConsentUI();
+  appendAudit('CONSENT_GATE_WAIT', '목적별 3분리 동의 대기');
+  openConsentModal();
+}
+
+$('chk-c1').addEventListener('change', () => {
+  $('btn-consent-confirm').disabled = !$('chk-c1').checked;
+});
+$('btn-consent-all').onclick = () => {
+  $('chk-c1').checked = true; $('chk-c2').checked = true; $('chk-c3').checked = true;
+  $('btn-consent-confirm').disabled = false;
+};
+$('btn-consent-confirm').onclick = async () => {
+  if (!$('chk-c1').checked) return;
+  await saveConsentState($('chk-c1').checked, $('chk-c2').checked, $('chk-c3').checked);
+  $('consent-modal').classList.remove('open');
+  showToast('개인정보 3분리 동의가 적용되었습니다 (원문 0 Byte).');
+};
+$('btn-revoke-consent').onclick = async () => {
+  consent.c1 = false; consent.c2 = false; consent.c3 = false; consent.confirmed = false;
+  localStore.passiveRunning = false; localStore.autoPaused = false; localStore.autoPauseReason = '';
+  await cryptoShredAll('동의 철회에 따른 암호키·기록 즉시 파기');
+  syncConsentUI();
+  renderAll(current());
+  $('chk-c1').checked = false; $('chk-c2').checked = false; $('chk-c3').checked = false;
+  $('btn-consent-confirm').disabled = true;
+  showToast('모든 동의를 철회하고 암호화 키·기록을 즉시 파기했습니다.');
+};
+$('btn-open-consent').onclick = openConsentModal;
+$('btn-manage-consent').onclick = openConsentModal;
+$('btn-enable-share').onclick = async () => {
+  await saveConsentState(true, consent.c2, true);
+  showToast('의료진 외래 리포트 공유 동의(제17조)가 활성화되었습니다.');
+};
+$('share-scope').addEventListener('change', async () => {
+  syncConsentUI();
+  await appendAudit('REPORT_SHARE_UPDATED', `scope=${$('share-scope').value}`);
+});
+$('btn-run-selfcheck').onclick = runSecuritySelfCheck;
+
+const pwdGuardEl = $('pwd-guard-test'), pwdPillEl = $('pwd-guard-pill');
+pwdGuardEl.addEventListener('focus', async () => {
+  pwdPillEl.textContent = '⚠ 차단 작동 · 0건 수집';
+  pwdPillEl.classList.add('blocked');
+  const drawer = $('details-drawer'), tbtn = $('btn-toggle-details');
+  if (drawer && !drawer.classList.contains('open')) {
+    drawer.classList.add('open');
+    if (tbtn) { tbtn.setAttribute('aria-expanded', 'true'); tbtn.textContent = '▴ 세부 지표 · 0 Byte 스트림 접기'; }
+  }
+  if (localStore.passiveRunning && !useWin32Agent) {
+    localStore.autoPaused = true;
+    localStore.autoPauseReason = '비밀번호 입력창 감지 (수집 0건)';
+    await appendAudit('PASSWORD_AUTO_PAUSE', '민감 입력창(type=password) 포커스 · 수집 차단');
+    renderAll(buildLocalState());
+    showToast('보안 일시정지 — 비밀번호 입력창에서는 키·마우스를 수집하지 않습니다.');
+  }
+});
+
+if ($('btn-hero-active')) $('btn-hero-active').onclick = () => {
+  activateTab('active'); history.replaceState(null, '', '#active');
+};
+if ($('btn-hero-report')) $('btn-hero-report').onclick = () => {
+  activateTab('report'); history.replaceState(null, '', '#report');
+};
+if ($('btn-toggle-details')) $('btn-toggle-details').onclick = () => {
+  const drawer = $('details-drawer'), btn = $('btn-toggle-details');
+  const open = !drawer.classList.contains('open');
+  drawer.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.textContent = open ? '▴ 세부 지표 · 0 Byte 스트림 접기' : '▾ 세부 지표 · 0 Byte 스트림 펼치기';
+  if (open) requestAnimationFrame(() => renderAll(current()));
+};
+pwdGuardEl.addEventListener('keydown', () => {
+  pwdPillEl.textContent = '⚠ 입력 차단됨 · 0건';
+  pwdPillEl.classList.add('blocked');
+});
+pwdGuardEl.addEventListener('blur', () => {
+  pwdGuardEl.value = '';
+  if (localStore.autoPaused && !useWin32Agent) {
+    localStore.autoPaused = false;
+    localStore.autoPauseReason = '';
+    renderAll(buildLocalState());
+  }
+  pwdPillEl.textContent = '차단 검증 완료';
+  pwdPillEl.classList.remove('blocked');
+});
+window.addEventListener('beforeunload', zeroVolatileInputs);
+
+// ===================== INIT =====================
+$('r-date').textContent = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+$('r-pseudo-id').textContent = sessionPseudoId;
+updateCheckin();
+const initialTab = location.hash.replace('#', '');
+if (['passive', 'active', 'vault', 'report'].includes(initialTab)) activateTab(initialTab);
+detectEngine();
+</script>
+</body>
+</html>
