@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { execSync } from 'child_process';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
 const distDir = path.join(rootDir, 'dist');
@@ -21,21 +22,17 @@ function collectDistFiles(dir, base = '') {
   return out;
 }
 
-const npmComponents = Object.keys(pkgJson.dependencies || {}).map((depName) => {
-  const depPkgPath = path.join(rootDir, 'node_modules', depName, 'package.json');
-  const depMeta = fs.existsSync(depPkgPath) ? JSON.parse(fs.readFileSync(depPkgPath, 'utf8')) : {};
-  const ver = depMeta.version || String(pkgJson.dependencies[depName]).replace(/^[\^~]/, '');
-  const lic = typeof depMeta.license === 'string' ? depMeta.license : 'MIT';
-  return {
-    type: 'library',
-    name: depName,
-    version: ver,
-    purl: `pkg:npm/${depName.replace('@', '%40')}@${ver}`,
-    licenses: [{ license: { id: lic } }],
-  };
-});
+// 운영용 npm 패키지(전이 의존성 포함)와 의존 관계는 잠금 파일에서 가져온다.
+const npmSbom = JSON.parse(
+  execSync('npm sbom --package-lock-only --omit dev --sbom-format cyclonedx', {
+    cwd: rootDir,
+    encoding: 'utf8',
+  })
+);
+const npmComponents = npmSbom.components;
 
 const builtFiles = collectDistFiles(distDir).map((f) => ({
+  'bom-ref': `file:${f.rel}`,
   type: 'file',
   name: f.rel,
   version: pkgJson.version,
@@ -45,11 +42,12 @@ const builtFiles = collectDistFiles(distDir).map((f) => ({
 const sbom = {
   bomFormat: 'CycloneDX',
   specVersion: '1.5',
-  serialNumber: 'urn:uuid:a8c20f9e-5d47-4c31-93e4-8b2f10c319ab',
+  serialNumber: `urn:uuid:${crypto.randomUUID()}`,
   version: 1,
   metadata: {
     timestamp: new Date().toISOString(),
     component: {
+      'bom-ref': npmSbom.metadata.component['bom-ref'],
       type: 'application',
       name: pkgJson.name,
       version: pkgJson.version,
@@ -65,12 +63,7 @@ const sbom = {
     ],
   },
   components: [...npmComponents, ...builtFiles],
-  dependencies: [
-    {
-      ref: `${pkgJson.name}@${pkgJson.version}`,
-      dependsOn: npmComponents.map((c) => c.purl),
-    },
-  ],
+  dependencies: npmSbom.dependencies,
 };
 
 const outPath = path.join(distDir, 'sbom.cdx.json');
